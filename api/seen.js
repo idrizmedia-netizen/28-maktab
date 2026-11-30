@@ -77,8 +77,9 @@ function ivText(lang, x) {
 async function ivAdmin(req, res, b, act) {
   const m = /^Bearer (.+)$/.exec(String((req.headers && req.headers.authorization) || ''));
   if (!m) { out(res, 401, { error: 'unauthenticated' }); return; }
-  let dec;
-  try { dec = await adminAuth().verifyIdToken(m[1]); } catch (e) { out(res, 401, { error: 'invalid-token' }); return; }
+  let fbAuth, dec;
+  try { fbAuth = adminAuth(); } catch (e) { console.error('Firebase Admin ishga tushmadi:', e && e.message); out(res, 500, { error: 'server-config' }); return; }
+  try { dec = await fbAuth.verifyIdToken(m[1]); } catch (e) { console.error('verifyIdToken xato:', e && e.code, e && e.message); out(res, 401, { error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60) }); return; }
   const email = String(dec.email || '').toLowerCase();
   if (!dec.email_verified || !(await isAdminEmail(email))) { out(res, 403, { error: 'permission-denied' }); return; }
   let role = 'owner', classes = [];
