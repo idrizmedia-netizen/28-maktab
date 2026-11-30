@@ -16,9 +16,17 @@ module.exports = async (req, res) => {
     const m = /^Bearer (.+)$/.exec(authHeader);
     if (!m) { res.status(401).json({ error: 'unauthenticated' }); return; }
 
+    /* Firebase kaliti sozlanmagan bo'lsa ham, token eskirgan bo'lsa ham avval bir xil «invalid-token» chiqardi: endi ajratildi va logga yoziladi */
+    let fbAuth;
+    try { fbAuth = adminAuth(); }
+    catch (e) { console.error('Firebase Admin ishga tushmadi:', e && e.message); res.status(500).json({ error: 'server-config' }); return; }
     let decoded;
-    try { decoded = await adminAuth().verifyIdToken(m[1]); }
-    catch (e) { res.status(401).json({ error: 'invalid-token' }); return; }
+    try { decoded = await fbAuth.verifyIdToken(m[1]); }
+    catch (e) {
+      console.error('verifyIdToken xato:', e && e.code, e && e.message);
+      res.status(401).json({ error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60) });
+      return;
+    }
 
     if (!decoded.email_verified) { res.status(401).json({ error: 'unauthenticated' }); return; }
     const email = (decoded.email || '').toLowerCase();
