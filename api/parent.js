@@ -110,7 +110,13 @@ async function buildData(p, base) {
     const awards = awardDocs.filter(function (n) { return n.eng.w.some(function (w) { return w && w.r !== 't' && nk(w.n) === nk(kid.name) && (!w.c || !kid.cls || normCls(w.c) === normCls(kid.cls)); }); })
       .map(function (n) { return { t: String(n.title || ''), per: String(n.eng.per || ''), yr: String(n.eng.yr || ''), date: n.date || '' }; })
       .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 10);
-    result.push({ name: kid.name, cls: kid.cls, linked: !!st, att: att, letters: letters, awards: awards, warn: letters.filter(function (l) { return !l.k; }).length });
+    let invites = [];
+    try {
+      invites = (await A.queryEq('invite_tok', 'name', kid.name, 30)).filter(function (r) { return nk(r.name) === nk(kid.name) && (!r.cls || !kid.cls || normCls(r.cls) === normCls(kid.cls)); })
+        .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).slice(0, 5)
+        .map(function (r) { const m = r.meet || {}; return { t: r.id, date: String(m.date || ''), time: String(m.time || ''), place: String(m.place || ''), note: String(m.note || '').slice(0, 300), seen: !!r.seenAt, rsvp: r.rsvp || '' }; });
+    } catch (e) { invites = []; }
+    result.push({ name: kid.name, cls: kid.cls, linked: !!st, att: att, letters: letters, awards: awards, invites: invites, warn: letters.filter(function (l) { return !l.k; }).length });
   }
   return result;
 }
