@@ -15,7 +15,7 @@
  *  - yozishni faqat shu server bajaradi (Firestore qoidalarida letter_acks ga yozish yopiq).
  */
 const crypto = require('crypto');
-const { db, adminAuth, isAdminEmail, normPhone, tgApi, ORIGIN } = require('./_lib');
+const { db, adminAuth, isAdminEmail, normPhone, tgApi, ivKeyboard } = require('./_lib');
 const { t: tr, normLang } = require('./_i18n');
 
 const WINDOW_MS = 10 * 60 * 1000, MAX_REQ = 40;
@@ -95,9 +95,9 @@ async function ivAdmin(req, res, b, act) {
     meets.sort((p, q) => String(q.date || '').localeCompare(String(p.date || '')) || ((q.createdAt || 0) - (p.createdAt || 0)));
     const list = [];
     for (const x of meets.slice(0, 40)) {
-      let total = 0, seen = 0, sent = 0;
-      (await tokQuery(x.mid)).forEach((d) => { const y = d.data(); total++; if (y.seenAt) seen++; if (y.sentAt) sent++; });
-      list.push({ mid: x.mid, cls: x.cls || '', date: x.date || '', dateTxt: (x.meet && x.meet.date) || '', time: (x.meet && x.meet.time) || '', title: (x.meet && x.meet.title) || '', total, seen, sent, createdAt: x.createdAt || 0 });
+      let total = 0, seen = 0, sent = 0, yes = 0, no = 0, came = 0;
+      (await tokQuery(x.mid)).forEach((d) => { const y = d.data(); total++; if (y.seenAt) seen++; if (y.sentAt) sent++; if (y.rsvp === 'yes') yes++; if (y.rsvp === 'no') no++; if (y.came) came++; });
+      list.push({ mid: x.mid, cls: x.cls || '', date: x.date || '', dateTxt: (x.meet && x.meet.date) || '', time: (x.meet && x.meet.time) || '', title: (x.meet && x.meet.title) || '', total, seen, sent, yes, no, came, remind: x.remind !== false, createdAt: x.createdAt || 0 });
     }
     out(res, 200, { ok: true, meets: list });
     return;
@@ -113,9 +113,21 @@ async function ivAdmin(req, res, b, act) {
     (await tokQuery(mid)).forEach((d) => {
       const x = d.data();
       if (!clsOk(x.cls || '')) return;
-      items.push({ t: d.id, n: x.name || '', c: x.cls || '', seenAt: x.seenAt || 0, count: x.count || 0, via: x.via || '', sentAt: x.sentAt || 0, sendStatus: x.sendStatus || '' });
+      items.push({ t: d.id, n: x.name || '', c: x.cls || '', seenAt: x.seenAt || 0, count: x.count || 0, via: x.via || '', sentAt: x.sentAt || 0, sendStatus: x.sendStatus || '', rsvp: x.rsvp || '', rsvpAt: x.rsvpAt || 0, came: !!x.came });
     });
-    out(res, 200, { ok: true, items, meet: ms.exists ? (ms.data().meet || null) : null });
+    out(res, 200, { ok: true, items, meet: ms.exists ? (ms.data().meet || null) : null, remind: ms.exists ? ms.data().remind !== false : true });
+    return;
+  }
+
+  if (act === 'iv_came') {
+    // yig'ilishda kim keldi: sinf rahbari yoki admin belgilaydi
+    const ref = db().collection('invite_tok').doc(String(b.t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16));
+    const sn = await ref.get();
+    if (!sn.exists || sn.data().mid !== mid) { out(res, 404, { error: 'topilmadi' }); return; }
+    if (!clsOk(sn.data().cls || '')) { out(res, 403, { error: 'class-denied' }); return; }
+    const came = !!b.came;
+    await ref.update({ came, cameAt: came ? Date.now() : 0 });
+    out(res, 200, { ok: true, came });
     return;
   }
 
@@ -153,7 +165,7 @@ async function ivAdmin(req, res, b, act) {
         else {
           const lang = normLang(link.data().lang);
           const r = await tgApi('sendMessage', { chat_id: chatId, text: ivText(lang, x),
-            reply_markup: { inline_keyboard: [[{ text: tr(lang, 'btn_iv_seen'), callback_data: 'iv|' + d.id }], [{ text: tr(lang, 'btn_iv_open'), url: ORIGIN + '/platforma#iv=' + d.id }]] } });
+            reply_markup: ivKeyboard(tr, lang, d.id, { rsvp: x.rsvp, seen: !!x.seenAt }) });
           if (r && r.ok) { status = 'sent'; result.sent++; extra = { sentAt: now, sentPhone: phone, sentCount: (x.sentCount || 0) + 1 }; }
           else { status = 'failed'; result.failed++; extra = { sendErr: ivClip(r && r.description, 100) }; }
         }
@@ -183,7 +195,7 @@ async function ivAdmin(req, res, b, act) {
   }
   if (!res2.length) { out(res, 400, { error: 'items' }); return; }
   const mref = db().collection('invite_meets').doc(mid), mold = await mref.get();
-  const mdoc = { mid, cls: res2[0].c, clsKey: normClass(res2[0].c), date: iso, meet, total: res2.length, updatedAt: now };
+  const mdoc = { mid, cls: res2[0].c, clsKey: normClass(res2[0].c), date: iso, meet, total: res2.length, remind: b.remind !== false, updatedAt: now };
   if (!mold.exists) { mdoc.createdAt = now; mdoc.createdBy = email; }
   batch.set(mref, mdoc, { merge: true });
   await batch.commit();
@@ -197,6 +209,14 @@ async function ivPublic(req, res, b, act) {
   const snap = await ref.get();
   if (!snap.exists) { out(res, 404, { error: 'topilmadi' }); return; }
   let d = snap.data(), now = Date.now();
+  if (act === 'iv_rsvp') {
+    const v = b.v === 'no' ? 'no' : (b.v === 'yes' ? 'yes' : '');
+    if (!v) { out(res, 400, { error: 'v' }); return; }
+    const upd = { rsvp: v, rsvpAt: now, rsvpVia: 'qr' };
+    if (!d.seenAt) { upd.seenAt = now; upd.count = 1; upd.via = 'qr'; }
+    await ref.update(upd);
+    d = Object.assign({}, d, upd);
+  }
   if (act === 'iv_ack') {
     if (!d.seenAt) {
       await ref.update({ seenAt: now, count: 1, via: 'qr' });
@@ -204,7 +224,7 @@ async function ivPublic(req, res, b, act) {
       try { await db().collection('audit_log').add({ action: 'parent_seen_invite', details: { name: d.name || '', cls: d.cls || '', date: (d.meet && d.meet.date) || '' }, by: 'qr', at: now }); } catch (e) { /* muhim emas */ }
     } else { try { await ref.update({ count: (d.count || 1) + 1, lastAt: now }); } catch (e) { /* muhim emas */ } }
   }
-  out(res, 200, { ok: true, name: d.name || '', cls: d.cls || '', meet: d.meet || {}, seen: !!d.seenAt, at: d.seenAt || 0 });
+  out(res, 200, { ok: true, name: d.name || '', cls: d.cls || '', meet: d.meet || {}, seen: !!d.seenAt, at: d.seenAt || 0, rsvp: d.rsvp || '' });
 }
 
 module.exports = async (req, res) => {
@@ -213,8 +233,8 @@ module.exports = async (req, res) => {
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
     b = b || {};
-    if (['iv_issue', 'iv_status', 'iv_list', 'iv_delete', 'iv_send'].indexOf(b.act) >= 0) { await ivAdmin(req, res, b, b.act); return; }
-    if (b.act === 'iv_check' || b.act === 'iv_ack') { await ivPublic(req, res, b, b.act); return; }
+    if (['iv_issue', 'iv_status', 'iv_list', 'iv_delete', 'iv_send', 'iv_came'].indexOf(b.act) >= 0) { await ivAdmin(req, res, b, b.act); return; }
+    if (b.act === 'iv_check' || b.act === 'iv_ack' || b.act === 'iv_rsvp') { await ivPublic(req, res, b, b.act); return; }
     const t = String(b.t || '').toLowerCase();
     const act = b.act === 'ack' ? 'ack' : (b.act === 'rsvp' ? 'rsvp' : 'check');
     const v = b.v === 'yes' ? 'yes' : (b.v === 'no' ? 'no' : '');
