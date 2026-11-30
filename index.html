@@ -937,6 +937,9 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     if(!c.linked||!months.length) h+='<p class="hint">'+tr('Bu o\'quvchi uchun davomat ma\'lumoti hozircha yo\'q.','Данных о посещаемости для этого ученика пока нет.')+'</p>';
     else h+=months.map(function(mo){ return '<div class="kb-m"><h4>'+esc(kbMonth(mo.m))+'<small>'+mo.days+' '+tr('ta dars kuni','учебных дней')+'</small></h4>'+(mo.absent.length?'<div class="kb-days">'+mo.absent.map(function(a){return '<span class="dchip '+esc(a.c)+'">'+a.d+tr('-kun · ',' число · ')+esc(kcode(a.c))+'</span>'}).join('')+'</div>':'<span class="hint">✅ '+tr('Kelmagan kun yo\'q','Пропусков нет')+'</span>')+'</div>' }).join('');
     h+='<div class="sub">'+tr('Dars jadvali (shu hafta)','Расписание уроков (эта неделя)')+'</div>'+kbSched(c.cls);
+    h+='<div class="sub">'+tr('Yig\'ilish taklifnomalari','Приглашения на собрания')+'</div>'+((c.invites&&c.invites.length)?c.invites.map(function(v){ var yes=v.rsvp==='yes', no=v.rsvp==='no';
+      return '<div class="kb-let"><i>📅</i><div><b>'+esc([v.date,v.time].filter(Boolean).join(' · ')||tr('Taklifnoma','Приглашение'))+'</b>'+(v.place?'<small>'+esc(v.place)+'</small>':'')+(v.note?'<p>'+esc(v.note)+'</p>':'')+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn '+(yes?'navy':'out')+'" data-kb="rsvp" data-t="'+esc(v.t)+'" data-v="yes">'+(yes?'✔ ':'🙋 ')+tr('Kelaman','Приду')+'</button><button type="button" class="btn '+(no?'navy':'out')+'" data-kb="rsvp" data-t="'+esc(v.t)+'" data-v="no">'+(no?'✔ ':'🙅 ')+tr('Kela olmayman','Не смогу')+'</button></div></div></div>'; }).join(''):'<p class="hint">'+tr('Taklifnoma yo\'q','Приглашений нет')+'</p>');
     h+='<div class="sub">'+tr('Xatlar','Письма')+'</div>'+(c.letters.length?c.letters.map(function(l){return '<div class="kb-let"><i>'+(KICON[l.k]||'✉️')+'</i><div><b>'+esc(klabel(l))+'</b><small>'+esc(fdate(l.date))+'</small>'+(l.reason?'<p>'+esc(l.reason)+'</p>':'')+'</div></div>'}).join(''):'<p class="hint">'+tr('Xat berilmagan 👍','Писем нет 👍')+'</p>');
     h+='<p class="kb-note">'+tr('Bu ma\'lumot faqat ko\'rish uchun. Uni yuklab olish yoki chop etish mumkin emas va u shu oynada saqlanmaydi. Qayta ko\'rish uchun yangi kod olinadi.','Эти данные только для просмотра. Их нельзя скачать или распечатать, они не сохраняются в этом окне. Для повторного просмотра нужен новый код.')+'</p></section></div><div class="kb-print">'+tr('Bu ma\'lumotni chop etish mumkin emas.','Эти данные нельзя распечатать.')+'</div>';
     return h;
@@ -980,6 +983,9 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     else if(a==='back'){ KB.step='phone'; clearInterval(KBI); kbSay(''); route() }
     else if(a==='exit'){ kbReset(true); route() }
     else if(a==='child'){ KB.cur=+b.getAttribute('data-i'); route() }
+    else if(a==='rsvp'){ var tk=b.getAttribute('data-t'), vv=b.getAttribute('data-v'); b.disabled=true;
+      fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'iv_rsvp',t:tk,v:vv})}).then(function(r){ return r.json() }).then(function(j){
+        if(j&&j.ok){ (KB.data||[]).forEach(function(c){ (c.invites||[]).forEach(function(x){ if(x.t===tk){ x.rsvp=j.rsvp; x.seen=true } }) }) } route() }).catch(function(){ route() }) }
     else if(a==='lang'){ KLANG=b.getAttribute('data-l')==='ru'?'ru':'uz'; try{ localStorage.setItem('m28_lang',KLANG) }catch(er){} route() }
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.id==='kbPhone') kbSend(false); else if(e.key==='Enter'&&e.target.id==='kbCode') kbVerify() });
