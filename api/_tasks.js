@@ -322,10 +322,49 @@ async function taskQuarter(ctx, opts) {
   return res;
 }
 
+/* ---------- 9) taklifnoma eslatmasi: yig'ilishdan 1 kun oldin (yoki o'sha kuni) ko'rmagan ota-onalarga ---------- */
+async function taskInvites(ctx, opts) {
+  opts = opts || {};
+  const res = { task: 'invites', meetings: 0, sent: 0, wouldSend: 0, noLink: 0, noPhone: 0, seen: 0, already: 0, errors: 0 };
+  const today = tz(ctx.now).ymd, tomorrow = tz(ctx.now + DAY).ymd;
+  const meets = [];
+  (await ctx.db().collection('invite_meets').get()).forEach((d) => { const x = d.data(); if (x && x.remind !== false && (x.date === tomorrow || x.date === today)) meets.push(x); });
+  if (!meets.length) return res;
+  const roster = await readRoster(ctx);
+  for (const m of meets) {
+    res.meetings++;
+    const docs = [];
+    (await ctx.db().collection('invite_tok').where('mid', '==', m.mid).limit(400).get()).forEach((d) => docs.push(d));
+    for (const d of docs) {
+      const x = d.data();
+      if (x.seenAt || x.rsvp) { res.seen++; continue; }
+      if (x.remindedAt) { res.already++; continue; }
+      const phone = phoneOf(x.sentPhone) || rosterPhone(roster, x.name, x.cls);
+      if (!phone) { res.noPhone++; continue; }
+      const link = await linkFor(ctx, phone);
+      if (!link) { res.noLink++; continue; }
+      if (opts.dry) { res.wouldSend++; continue; }
+      try {
+        const lang = normLang(link.lang), mt = x.meet || {};
+        const when = t(lang, m.date === today ? 'ivr_today' : 'ivr_tomorrow');
+        let text = '<b>' + t(lang, 'ivr_head', { when }) + '</b>\n\n' + t(lang, 'ivr_line', { c: h(x.name || '') + (x.cls ? ', ' + t(lang, 'cls_sfx', { c: h(x.cls) }) : '') });
+        const w = [mt.date, mt.time].filter(Boolean).join(' · ');
+        if (w) text += '\n\n' + t(lang, 'ivt_when') + h(w);
+        (mt.times || []).forEach((v) => { text += '\n• ' + h(v); });
+        if (mt.place) text += '\n' + t(lang, 'ivt_place') + h(mt.place);
+        const ok = await sendMsg(ctx, link.chatId, text, L.ivKeyboard(t, lang, d.id, {}));
+        await d.ref.update(ok ? { remindedAt: ctx.now, sentPhone: phone } : { remindErr: ctx.now });
+        if (ok) res.sent++; else res.errors++;
+      } catch (err) { res.errors++; res.lastError = String((err && err.message) || err).slice(0, 160); }
+    }
+  }
+  return res;
+}
+
 async function runDaily(ctx, opts) {
   opts = opts || {};
   const results = [];
-  const list = [['news', taskNews], ['absence', taskAbsence], ['reminders', taskReminders], ['backup', taskBackup], ['quarter', taskQuarter]];
+  const list = [['news', taskNews], ['absence', taskAbsence], ['reminders', taskReminders], ['invites', taskInvites], ['backup', taskBackup], ['quarter', taskQuarter]];
   for (const [name, fn] of list) {
     try { results.push(await fn(ctx, opts)); } catch (e) { console.error('vazifa xato (' + name + '):', e); results.push({ task: name, error: String((e && e.message) || e).slice(0, 200) }); }
   }
@@ -333,4 +372,4 @@ async function runDaily(ctx, opts) {
   return results;
 }
 
-module.exports = { loadBreaks, inBreak, isOffDay, makeCtx, runDaily, taskNews, taskAbsence, taskReminders, taskBackup, taskQuarter, tz, dmy, hash36, normClass, b64u, getSettings };
+module.exports = { loadSeenData, isSeen, loadBreaks, inBreak, isOffDay, makeCtx, runDaily, taskNews, taskAbsence, taskReminders, taskInvites, taskBackup, taskQuarter, tz, dmy, hash36, normClass, b64u, getSettings };
