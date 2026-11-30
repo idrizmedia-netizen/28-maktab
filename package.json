@@ -2,6 +2,7 @@
   "name": "28-maktab",
   "private": true,
   "dependencies": {
-    "firebase-admin": "^12.6.0"
+    "firebase-admin": "^12.6.0",
+    "pdfkit": "^0.21.0"
   }
 }
