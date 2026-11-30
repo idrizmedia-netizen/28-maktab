@@ -4198,7 +4198,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     var mid=egIvMid(v), meet=egIvMeet(v); egMsg('Faollashtirilmoqda…');
     egIvCall({act:'iv_issue',mid:mid,iso:$('#eg_id').value,meet:meet,items:L,remind:!!$('#eg_irem').checked}).then(function(x){
       if(x.s===200&&x.j.items){ var t={}; x.j.items.forEach(function(i){ t[i.n+'|'+i.c]=i.t; }); EG.iv={mid:mid,tok:t,sig:JSON.stringify(meet)}; egMsg(x.j.items.length+' ta taklifnoma uchun QR faollashtirildi'); egDraw(); egIvLoadList(); egIvOpen(mid); }
-      else egMsg(x.j&&x.j.error==='secret'?'Serverda maxfiy kalit yo‘q (Vercel: PARENT_SECRET yoki TELEGRAM_BOT_TOKEN)':(x.s===403?'Bu amalga ruxsatingiz yo‘q':'Faollashtirib bo‘lmadi'));
+      else egMsg(x.j&&x.j.error==='secret'?'Serverda maxfiy kalit yo‘q (Vercel: PARENT_SECRET yoki TELEGRAM_BOT_TOKEN)':(x.j&&x.j.error==='server-config'?'Serverda Firebase xizmat kaliti sozlanmagan (Vercel: FIREBASE_SERVICE_ACCOUNT_JSON)':(x.s===401?'Kirish tasdiqlanmadi: sahifani yangilab qayta kiring':(x.s===403?'Bu amalga ruxsatingiz yo‘q':'Faollashtirib bo‘lmadi'))));
     }).catch(function(){ egMsg('Internet yoki server xatosi'); }); }
   /* ---- Berilgan taklifnomalar: doimiy ro'yxat (server: invite_meets / invite_tok). Qo'lda o'chirilmaguncha saqlanadi ---- */
   function egIvAll(){ var S=EG.ivl||{}; return (S.items||[]).slice().sort(function(a,b){ return String(a.n).localeCompare(String(b.n),'uz'); }); }
@@ -5499,6 +5499,12 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       return btoa(binary);
     });
   }
+  /* server xato kodlarini tushunarli matnga aylantiradi */
+  function tgErrText(b){ var e=b&&b.error, d=b&&b.detail?' ('+b.detail+')':'';
+    if(e==='server-config') return "serverda Firebase xizmat kaliti sozlanmagan yoki noto'g'ri (Vercel → Settings → Environment Variables → FIREBASE_SERVICE_ACCOUNT_JSON, keyin qayta deploy)";
+    if(e==='invalid-token') return "kirish tasdiqlanmadi"+d+". Sahifani yangilab (Ctrl+F5) qayta kiring. Yordam bermasa, Vercel → Logs da «verifyIdToken xato» yozuviga qarang";
+    if(e==='permission-denied') return "bu amalga ruxsatingiz yo'q";
+    return e; }
   function sendTelegramNotice(f, btn, msgSel){
     var phone=normPhone(f.phone);
     if(!phone) return setMsg(msgSel, "Avval ota-ona Telegram raqamini kiriting", 'err');
@@ -5537,7 +5543,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
         try{ learnRosterFromStudent(f); }catch(e){ console.warn("Bazani yangilashda xato:", e); }
       }
       else if(st==='not_linked') setMsg(msgSel, "Bu raqam botga ulanmagan. Ota-onadan botni ochib, raqamini ulashishni so'rang (Sozlamalar → Telegram)", 'err');
-      else if(res.body && res.body.error) setMsg(msgSel, "Yuborib bo'lmadi: "+res.body.error, 'err');
+      else if(res.body && res.body.error) setMsg(msgSel, "Yuborib bo'lmadi: "+tgErrText(res.body), 'err');
       else setMsg(msgSel, "Noma'lum natija", 'err');
     }).catch(function(e){
       setMsg(msgSel, "Yuborib bo'lmadi: "+(e&&e.message||e), 'err');
