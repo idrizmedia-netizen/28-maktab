@@ -287,6 +287,28 @@ textarea.inp{resize:vertical;min-height:76px}
 .l-qr{flex:none;width:29mm;text-align:center}
 .l-qr svg{width:28mm;height:28mm;display:block;margin:0 auto}
 .l-qr .c{font-size:6.3pt;line-height:1.15;margin-top:.8mm}
+/* ---- xat dizaynlari (oq-qora klassik + ramka + rangli sarlavhali) ---- */
+.letter{position:relative}
+.letter .lfr{position:absolute;left:2.2mm;right:2.2mm;top:2.2mm;bottom:2.2mm;border:0.35mm solid #000;pointer-events:none}
+.letter.lt1 .l-head{border-top:0.8mm double #000;border-bottom:0.8mm double #000}
+.letter.lc2{--lc:#143A7B;--la:#F2B632}.letter.lc3{--lc:#1E7A4F;--la:#C99A2E}.letter.lc4{--lc:#7B2233;--la:#C99A2E}
+.letter.lc .l-head{background:var(--lc);color:#fff;border:0;padding:1.9mm 0 1.7mm}
+.letter.lc .l-school{color:var(--la)}
+.letter.lc .fill,.letter.lc .bl{border-bottom-color:var(--lc)}
+.letter.lc .l-lines i{border-top-color:var(--lc)}
+.letter.lc .lb{color:var(--lc)}
+.letter.lc .l-foot{border-top:0.6mm solid var(--la)}
+.letter.lc .l-adm .t{color:var(--lc)}
+/* ---- davomat jadvali dizaynlari ---- */
+#tab-att.att-th1{--ac:#143A7B;--aa:#F2B632}#tab-att.att-th2{--ac:#1E7A4F;--aa:#C99A2E}#tab-att.att-th3{--ac:#7B2233;--aa:#C99A2E}
+#tab-att[class*="att-th"] h2{color:var(--ac);border-bottom:3px solid var(--aa);padding-bottom:6px}
+#tab-att[class*="att-th"] .att-t th,#tab-att[class*="att-th"] .att-t th.nm{background:var(--ac);color:#fff}
+@media print{
+  #tab-att[class*="att-th"] h2{color:var(--ac)!important;border-bottom:3px solid var(--aa)!important}
+  #tab-att[class*="att-th"] .att-t th,#tab-att[class*="att-th"] .att-t th.nm{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}
+  #tab-att[class*="att-th"] .att-t td,#tab-att[class*="att-th"] .att-t td.nm{border-color:#b8c3d6!important}
+  #tab-att[class*="att-th"] .att-sign{border-top:2px solid var(--aa);padding-top:8px}
+}
 
 
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 2px}
@@ -1263,6 +1285,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
             <button class="btn line sm" id="clearBtn" type="button">Hammasini tozalash</button>
           </div>
           <label class="check"><input type="checkbox" id="f_wm"><span>Watermark qo'shish (xat orqasida xira yozuv yoki rasm; Sozlamalarda o'zgartiriladi)</span></label>
+        <label class="fl" for="f_th" style="margin-top:12px">Xat dizayni (hamma xatlar uchun)</label>
+        <select class="inp" id="f_th"><option value="0">Klassik (oq-qora)</option><option value="1">Ramka (oq-qora)</option><option value="2">Ko'k sarlavha</option><option value="3">Yashil sarlavha</option><option value="4">Bordo sarlavha</option></select>
           <label class="check"><input type="checkbox" id="autoLog" checked><span>Chop etilganda yoki PDF olinganda to'ldirilgan xatlar "Xatlar ro'yxati"ga yozilsin</span></label>
           <div class="actions">
             <button class="btn" id="printBtn" type="button">Chop etish (A4 · 4 ta)</button>
@@ -1418,6 +1442,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
           <div class="att-wrap"><table class="att-t" id="attTbl"></table></div>
           <div class="att-sign"><span>Sinf rahbari: ______________ (imzo)</span><span>Direktor: ______________ (imzo)</span><span>Sana: ____________</span></div>
           <div class="actions att-np">
+            <select class="inp" id="att_th" title="Jadval dizayni" style="width:auto"><option value="0">Dizayn: klassik</option><option value="1">Dizayn: ko'k</option><option value="2">Dizayn: yashil</option><option value="3">Dizayn: bordo</option></select>
             <button class="btn" id="attPrintBtn" type="button">🖨 Chop etish / PDF</button>
             <button class="btn ghost" id="attXlsBtn" type="button">📊 Oylik hisobot (Excel)</button>
             <button class="btn line" id="attCsvBtn" type="button">CSV yuklab olish</button>
@@ -1561,6 +1586,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
             <div><label class="fl" for="eg_icl">Sinf bo'yicha (har bir o'quvchiga alohida taklifnoma, ismi avto yoziladi)</label><select class="inp" id="eg_icl"></select></div>
             <div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;padding-bottom:10px"><input type="checkbox" id="eg_isg" checked> Ota-ona imzosi joyi</label></div>
           </div>
+          <label class="check" style="margin-top:8px"><input type="checkbox" id="eg_irem" checked> ⏰ Yig'ilishdan 1 kun oldin ko'rmagan ota-onalarga botda avtomatik eslatma yuborilsin</label>
           <div class="eg-btns" style="margin-top:8px"><button type="button" class="btn line sm" id="eg_iact">🔗 QR «Ko'rdim» tasdig'ini faollashtirish</button><button type="button" class="btn line sm" id="eg_isend">📨 Botga yuborish</button><button type="button" class="btn line sm" id="eg_ist">📬 Berilgan taklifnomalar</button></div>
           <div id="eg_ilist" class="eg-ivp"></div>
           <p class="hint" id="eg_ihint">QR kodni skanerlasa: maktab nomi, sana va vaqt, yig'ilish vaqtlari, manzil, telefon va xarita havolasi chiqadi.</p>
@@ -1844,6 +1870,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
             <div class="actions"><button type="button" class="btn line sm" data-au="absence:dry">Sinash: nechta xabar ketadi?</button><button type="button" class="btn line sm" data-au="absence:run">Hozir yuborish</button></div>
             <label class="check" style="margin-top:14px"><input type="checkbox" id="au_bk_on"><span><b>Haftalik zaxira</b>: har dushanba barcha xatlar, baza va davomat fayli «Hisobot raqami»ga Telegramda yuboriladi</span></label>
             <div class="actions"><button type="button" class="btn line sm" data-au="backup:dry">Tekshirish</button><button type="button" class="btn line sm" data-au="backup:run">Zaxirani hozir yuborish</button><button type="button" class="btn line sm" data-au="news:run">Rejalashtirilgan yangiliklarni hozir e'lon qilish</button></div>
+            <div class="actions" style="margin-top:8px"><button type="button" class="btn line sm" data-au="monthly:dry">📄 Oylik PDF hisobotni tekshirish</button><button type="button" class="btn line sm" data-au="monthly:run">📄 Oylik PDF hisobotni hozir yuborish</button><button type="button" class="btn line sm" data-au="invites:dry">⏰ Taklifnoma eslatmasi: sinash</button><button type="button" class="btn line sm" data-au="invites:run">⏰ Taklifnoma eslatmasini hozir yuborish</button></div>
+            <div class="hint">Oylik hisobot har oyning 1-sanasida o'zi ketadi. Tugma shu oyning bugungacha bo'lgan holatini PDF qilib hisobot raqamiga yuboradi. Taklifnoma eslatmasi har kuni 10:00 da: yig'ilishi ertaga yoki bugun bo'lgan taklifnomalar bo'yicha ko'rmagan ota-onalarga.</div>
             <div class="actions" style="margin-top:14px"><button type="button" class="btn" id="auSave">Saqlash</button></div>
             <div class="msg" id="auMsg"></div>
             <div class="hint" id="auStatus" style="margin-top:10px"></div>
@@ -3220,12 +3248,15 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     $('#infoTitle').textContent=IL('Ota-onalar yig‘ilishiga taklifnoma','Приглашение на родительское собрание');
     $('#infoData').innerHTML='';
     box.innerHTML='<div class="ack-card"><div class="ack-h">'+IL('Ota-onalar uchun','Для родителей')+'</div><p id="ivTxt" class="sub" style="margin:6px 0 10px">'+IL('Tekshirilmoqda...','Проверка...')+'</p>'+
-      '<button id="ivBtn" type="button" class="btn block hidden">✅ '+IL('Ko‘rdim, tanishdim','Ознакомился(лась)')+'</button></div>';
+      '<button id="ivBtn" type="button" class="btn block hidden">✅ '+IL('Ko‘rdim, tanishdim','Ознакомился(лась)')+'</button></div>'+
+      '<div class="ack-card hidden" id="ivRs" style="margin-top:12px"><div class="ack-h">'+IL('Yig‘ilishga kelasizmi?','Вы придёте на собрание?')+'</div><p id="ivRsT" class="sub" style="margin:6px 0 10px"></p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ivYes" type="button" class="btn">🙋 '+IL('Kelaman','Приду')+'</button><button id="ivNo" type="button" class="btn line">🙅 '+IL('Kela olmayman','Не смогу')+'</button></div></div>';
     $('#ivBtn').addEventListener('click',function(){ this.disabled=true; ivCall(t,'iv_ack'); });
+    $('#ivYes').addEventListener('click',function(){ ivCall(t,'iv_rsvp','yes'); }); $('#ivNo').addEventListener('click',function(){ ivCall(t,'iv_rsvp','no'); });
     ivCall(t,'iv_check');
   }
-  function ivCall(t,act){
-    fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,act:act})})
+  function ivCall(t,act,v){
+    fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,act:act,v:v})})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {s:r.status,j:j}; }); })
       .then(function(x){ ivShow(x.s,x.j); })
       .catch(function(){ ivShow(0,{}); });
@@ -3236,6 +3267,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       var m=j.meet||{};
       $('#infoData').innerHTML=ivRow(IL('O‘quvchi','Ученик'),j.name)+ivRow(IL('Sinf','Класс'),j.cls)+ivRow(IL('Sana','Дата'),[m.date,m.time].filter(Boolean).join(' · '))+
         (m.times||[]).map(function(x){ return ivRow(IL('Vaqt','Время'),x); }).join('')+ivRow(IL('Joy','Место'),m.place)+ivRow(IL('Izoh','Примечание'),m.note);
+      var rs=$('#ivRs'), rt=$('#ivRsT'); if(rs){ rs.classList.remove('hidden'); rt.textContent=j.rsvp==='yes'?IL('Javobingiz: kelasiz ✅ (xohlasangiz, o‘zgartirishingiz mumkin)','Ваш ответ: придёте ✅ (можно изменить)'):(j.rsvp==='no'?IL('Javobingiz: kela olmaysiz (xohlasangiz, o‘zgartirishingiz mumkin)','Ваш ответ: не сможете (можно изменить)'):IL('Iltimos, javobingizni tanlang.','Пожалуйста, выберите ответ.')); }
       if(j.seen){
         txt.innerHTML='✅ '+IL('Siz taklifnoma bilan tanishganingiz qayd etilgan','Ваше ознакомление с приглашением отмечено')+(j.at?' · <b>'+esc(tsDate(j.at))+'</b>':'')+'. '+IL('Rahmat!','Спасибо!');
         btn.classList.add('hidden');
@@ -3326,13 +3358,22 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       var d=(r.letters!=null?r.letters:0)+" ta xat, "+(r.students||0)+" ta o'quvchi, "+(r.kb||0)+" KB";
       return dry ? "Zaxira tayyor ("+d+"). Sinov rejimi: yuborilmadi." : (r.sent ? "Zaxira fayli hisobot raqamiga Telegramda yuborildi ("+d+")." : "Yuborilmadi.");
     }
+    if(task==='monthly'){
+      if(r.status==='skipped') return r.reason==='no-report-phone' ? 'Hisobot raqami kiritilmagan (Sozlamalar).' : 'Hisobot raqami Telegram botga ulanmagan.';
+      return dry ? 'Tekshirildi: '+(r.count||0)+' ta xat, ko‘rilgan '+(r.seen||0)+' ta, PDF hajmi '+Math.round((r.pdfBytes||0)/1024)+' KB. Hech narsa yuborilmadi.' : ((r.count?'Hisobot hisobot raqamiga yuborildi ('+(r.as==='pdf'?'PDF':'matn')+'): '+r.count+' ta xat.':'Bu oyda xat yo‘q, xabar yuborildi.'));
+    }
+    if(task==='invites'){
+      var mi=" Ko'rilgan/javob bergan: "+(r.seen||0)+", Telegramga ulanmagan: "+(r.noLink||0)+", raqam yo'q: "+(r.noPhone||0)+", allaqachon eslatilgan: "+(r.already||0)+".";
+      if(!r.meetings) return 'Ertaga yoki bugun yig‘ilishi bor, eslatmasi yoqilgan taklifnoma topilmadi.';
+      return dry ? 'Sinov: '+(r.wouldSend||0)+' ta eslatma yuboriladi.'+mi : 'Yuborildi: '+(r.sent||0)+' ta eslatma.'+(r.errors?' Xato: '+r.errors+'.':'')+mi;
+    }
     if(task==='news') return dry ? "Muddati kelgan rejalashtirilgan yangilik: "+(r.due||0)+" ta." : "E'lon qilindi: "+(r.published||0)+" ta yangilik"+(r.tgSent?", Telegramga joylandi: "+r.tgSent:"")+".";
     return 'Bajarildi';
   }
   function autoRun(task, dry){
     if(isViewer()) return;
     if(!db || !curUser) return setMsg('#auMsg',"Internet yo'q yoki tizimga kirilmagan",'err');
-    if(!dry && !confirm(task==='backup' ? "Zaxira fayli hozir hisobot raqamiga Telegramda yuboriladi. Davom etasizmi?" : (task==='news' ? "Muddati kelgan rejalashtirilgan yangiliklar hozir e'lon qilinadi. Davom etasizmi?" : "Xabarlar ota-onalarga hozir yuboriladi. Davom etasizmi?"))) return;
+    if(!dry && !confirm(task==='backup' ? "Zaxira fayli hozir hisobot raqamiga Telegramda yuboriladi. Davom etasizmi?" : (task==='news' ? "Muddati kelgan rejalashtirilgan yangiliklar hozir e'lon qilinadi. Davom etasizmi?" : (task==='monthly' ? "Shu oyning hisoboti (PDF) hozir hisobot raqamiga Telegramda yuboriladi. Davom etasizmi?" : "Xabarlar ota-onalarga hozir yuboriladi. Davom etasizmi?")))) return;
     setMsg('#auMsg','Bajarilmoqda...','');
     $$('#autoCard button').forEach(function(b){ b.disabled=true; });
     curUser.getIdToken().then(function(tok){
@@ -3345,13 +3386,13 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       .then(function(){ $$('#autoCard button').forEach(function(b){ b.disabled=isViewer(); }); });
   }
   function autoSummary(results){
-    var names={news:'Yangiliklar',absence:'Davomat',reminders:'Eslatma',backup:'Zaxira',monthly:'Oylik hisobot'};
+    var names={news:'Yangiliklar',absence:'Davomat',reminders:'Eslatma',invites:'Taklifnoma eslatmasi',backup:'Zaxira',monthly:'Oylik hisobot'};
     return (results||[]).map(function(r){
       var s;
       if(r.error) s='xato: '+esc(String(r.error).slice(0,80));
       else if(r.skipped) s='o\'tkazib yuborildi';
       else if(r.task==='news') s=(r.published||0)+" e'lon";
-      else if(r.task==='absence'||r.task==='reminders') s=(r.sent||0)+' ta xabar';
+      else if(r.task==='absence'||r.task==='reminders'||r.task==='invites') s=(r.sent||0)+' ta xabar';
       else if(r.task==='backup') s=r.sent?'yuborildi':'yuborilmadi';
       else s=(r.status===200?'bajarildi':'xato');
       return '<b>'+(names[r.task]||esc(r.task))+':</b> '+s;
@@ -4155,30 +4196,34 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     if(L.length>80) return egMsg('Bir martada 80 tadan ko‘p o‘quvchi mumkin emas');
     if(!curUser) return egMsg('Internet yoki kirish yo‘q');
     var mid=egIvMid(v), meet=egIvMeet(v); egMsg('Faollashtirilmoqda…');
-    egIvCall({act:'iv_issue',mid:mid,iso:$('#eg_id').value,meet:meet,items:L}).then(function(x){
+    egIvCall({act:'iv_issue',mid:mid,iso:$('#eg_id').value,meet:meet,items:L,remind:!!$('#eg_irem').checked}).then(function(x){
       if(x.s===200&&x.j.items){ var t={}; x.j.items.forEach(function(i){ t[i.n+'|'+i.c]=i.t; }); EG.iv={mid:mid,tok:t,sig:JSON.stringify(meet)}; egMsg(x.j.items.length+' ta taklifnoma uchun QR faollashtirildi'); egDraw(); egIvLoadList(); egIvOpen(mid); }
       else egMsg(x.j&&x.j.error==='secret'?'Serverda maxfiy kalit yo‘q (Vercel: PARENT_SECRET yoki TELEGRAM_BOT_TOKEN)':(x.s===403?'Bu amalga ruxsatingiz yo‘q':'Faollashtirib bo‘lmadi'));
     }).catch(function(){ egMsg('Internet yoki server xatosi'); }); }
   /* ---- Berilgan taklifnomalar: doimiy ro'yxat (server: invite_meets / invite_tok). Qo'lda o'chirilmaguncha saqlanadi ---- */
   function egIvAll(){ var S=EG.ivl||{}; return (S.items||[]).slice().sort(function(a,b){ return String(a.n).localeCompare(String(b.n),'uz'); }); }
-  function egIvRows(){ var S=EG.ivl||{}, a=egIvAll(), f=S.filter||'all'; return f==='seen'?a.filter(function(i){ return i.seenAt; }):(f==='unseen'?a.filter(function(i){ return !i.seenAt; }):a); }
+  function egIvRows(){ var S=EG.ivl||{}, a=egIvAll(), f=S.filter||'all';
+    return f==='seen'?a.filter(function(i){ return i.seenAt; }):f==='unseen'?a.filter(function(i){ return !i.seenAt; }):f==='yes'?a.filter(function(i){ return i.rsvp==='yes'; }):
+      f==='no'?a.filter(function(i){ return i.rsvp==='no'; }):f==='none'?a.filter(function(i){ return !i.rsvp; }):f==='came'?a.filter(function(i){ return i.came; }):a; }
   function egIvBadge(i){ var st=i.sendStatus; return st==='sent'?'📨 botga yuborilgan':st==='nolink'?'⚠️ botga ulanmagan':st==='nophone'?'⚠️ telefon raqami yo‘q':st==='failed'?'❌ yuborilmadi':'— botga yuborilmagan'; }
   function egIvLoadList(){ if(!curUser) return egMsg('Internet yoki kirish yo‘q'); egMsg('Yuklanmoqda…');
     return egIvCall({act:'iv_list'}).then(function(x){ if(x.s!==200||!x.j.meets){ egMsg(x.s===403?'Bu amalga ruxsatingiz yo‘q':'Ro‘yxatni olib bo‘lmadi'); return; }
       EG.ivl=EG.ivl||{filter:'all'}; EG.ivl.meets=x.j.meets; egMsg(''); egIvRender(); }).catch(function(){ egMsg('Internet yoki server xatosi'); }); }
   function egIvOpen(mid){ if(!curUser) return; egMsg('Yuklanmoqda…');
     return egIvCall({act:'iv_status',mid:mid}).then(function(x){ if(x.s!==200||!x.j.items){ egMsg('Holatni olib bo‘lmadi'); return; }
-      EG.ivl=EG.ivl||{filter:'all',meets:[]}; EG.ivl.open=mid; EG.ivl.items=x.j.items; egMsg(''); egIvRender(); }).catch(function(){ egMsg('Internet yoki server xatosi'); }); }
+      EG.ivl=EG.ivl||{filter:'all',meets:[]}; EG.ivl.open=mid; EG.ivl.items=x.j.items; EG.ivl.remind=x.j.remind!==false; egMsg(''); egIvRender(); }).catch(function(){ egMsg('Internet yoki server xatosi'); }); }
   function egIvRender(){ var S=EG.ivl||{}, box=$('#eg_ilist'), today=dateISO(new Date()), h='';
     h+='<b>📬 Berilgan taklifnomalar</b> <span class="hint">(qo‘lda o‘chirmaguningizcha saqlanadi)</span>';
     h+=(S.meets&&S.meets.length)?S.meets.map(function(m){ var past=m.date&&m.date<today;
-      return '<div class="ivm"><div class="grow"><b>'+esc(m.dateTxt||m.date||'—')+' · '+esc(m.cls)+'</b>'+(m.time?' · '+esc(m.time):'')+(past?' <i>(o‘tgan)</i>':'')+'<br>✅ '+m.seen+' / '+m.total+' ko‘rdi · 📨 '+m.sent+' ta botga yuborilgan</div>'+
+      return '<div class="ivm"><div class="grow"><b>'+esc(m.dateTxt||m.date||'—')+' · '+esc(m.cls)+'</b>'+(m.time?' · '+esc(m.time):'')+(past?' <i>(o‘tgan)</i>':'')+'<br>✅ '+m.seen+' / '+m.total+' ko‘rdi · 🙋 '+(m.yes||0)+' kelaman · 🙅 '+(m.no||0)+' kelmaydi · 👥 '+(m.came||0)+' keldi · 📨 '+m.sent+' botga</div>'+
         '<button type="button" class="btn line sm" data-iva="open" data-mid="'+esc(m.mid)+'">'+(S.open===m.mid?'Yangilash':'Ochish')+'</button>'+
         '<button type="button" class="btn line sm" data-iva="del" data-mid="'+esc(m.mid)+'" title="O‘chirish">🗑</button></div>'; }).join(''):'<div class="hint">Hali berilgan taklifnoma yo‘q.</div>';
-    if(S.open&&S.items){ var all=egIvAll(), seen=all.filter(function(i){ return i.seenAt; }).length, f=S.filter||'all', rows=egIvRows();
-      var chip=function(k,l,n){ return '<button type="button" class="btn sm'+(f===k?'':' line')+'" data-iva="flt" data-f="'+k+'">'+l+' ('+n+')</button>'; };
-      h+='<div class="ivd"><div class="eg-btns" style="margin:0 0 8px">'+chip('all','Hammasi',all.length)+chip('seen','✅ Ko‘rganlar',seen)+chip('unseen','⏳ Ko‘rmaganlar',all.length-seen)+'<button type="button" class="btn line sm" data-iva="close">✖ Yopish</button></div>'+
-        (rows.length?rows.map(function(i){ return '<div class="ivr">'+(i.seenAt?'✅':'⏳')+' '+esc(i.n)+(i.seenAt?' · '+esc(tsDate(i.seenAt))+(i.via==='bot'?' (bot orqali)':' (QR orqali)'):'')+' <small>'+egIvBadge(i)+'</small></div>'; }).join(''):'<div class="hint">Bu bo‘limda hech kim yo‘q.</div>')+
+    if(S.open&&S.items){ var all=egIvAll(), f=S.filter||'all', rows=egIvRows(), n=function(k){ return all.filter(function(i){ return k==='seen'?i.seenAt:k==='yes'?i.rsvp==='yes':k==='no'?i.rsvp==='no':k==='none'?!i.rsvp:k==='came'?i.came:false; }).length; };
+      var chip=function(k,l,c){ return '<button type="button" class="btn sm'+(f===k?'':' line')+'" data-iva="flt" data-f="'+k+'">'+l+' ('+c+')</button>'; };
+      h+='<div class="ivd"><div class="hint" style="margin-bottom:8px"><b>Ko‘rdi '+n('seen')+' / '+all.length+'</b> · kelaman: '+n('yes')+' · kelmaydi: '+n('no')+' · javob bermagan: '+n('none')+' · <b>yig‘ilishda keldi: '+n('came')+'</b> · ⏰ avto eslatma: '+(S.remind===false?'o‘chiq':'yoqiq')+'</div>'+
+        '<div class="eg-btns" style="margin:0 0 8px">'+chip('all','Hammasi',all.length)+chip('seen','✅ Ko‘rganlar',n('seen'))+chip('unseen','⏳ Ko‘rmaganlar',all.length-n('seen'))+chip('yes','🙋 Kelaman',n('yes'))+chip('no','🙅 Kelmaydi',n('no'))+chip('none','❔ Javob yo‘q',n('none'))+chip('came','👥 Keldi',n('came'))+'<button type="button" class="btn line sm" data-iva="close">✖ Yopish</button></div>'+
+        (rows.length?rows.map(function(i){ return '<div class="ivr">'+(i.seenAt?'✅':'⏳')+' '+esc(i.n)+(i.seenAt?' · '+esc(tsDate(i.seenAt))+(i.via==='bot'?' (bot)':' (QR)'):'')+(i.rsvp==='yes'?' · <b>🙋 kelaman</b>':i.rsvp==='no'?' · <b>🙅 kelmaydi</b>':'')+' <small>'+egIvBadge(i)+'</small> '+
+          '<button type="button" class="btn line sm" style="padding:2px 8px" data-iva="came" data-t="'+esc(i.t)+'">'+(i.came?'✅ Keldi':'☐ Keldi')+'</button></div>'; }).join(''):'<div class="hint">Bu bo‘limda hech kim yo‘q.</div>')+
         '<div class="eg-btns" style="margin:10px 0 0"><button type="button" class="btn line sm" data-iva="send">📨 Botga yuborish (yuborilmaganlarga)</button><button type="button" class="btn line sm" data-iva="resend">🔔 Ko‘rmaganlarga qayta yuborish</button>'+
         '<button type="button" class="btn line sm" data-iva="csv">⬇️ CSV (Excel)</button><button type="button" class="btn line sm" data-iva="copy">📋 Ismlarni nusxalash</button></div></div>'; }
     box.innerHTML=h; }
@@ -4195,9 +4240,9 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(EG.ivl&&EG.ivl.open===mid){ EG.ivl.open=''; EG.ivl.items=[]; } if(EG.iv&&EG.iv.mid===mid){ EG.iv=null; egDraw(); } egMsg('O‘chirildi'); egIvLoadList(); }).catch(function(){ egMsg('Internet yoki server xatosi'); }); }
   function egIvCsv(){ var S=EG.ivl; if(!S||!S.open) return; var m=(S.meets||[]).filter(function(x){ return x.mid===S.open; })[0]||{}, f=S.filter||'all';
     var q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
-    var lines=[['№','O‘quvchi','Sinf','Holat','Ko‘rgan vaqti','Qanday','Botga yuborilgan'].map(q).join(',')];
+    var lines=[['№','O‘quvchi','Sinf','Holat','Ko‘rgan vaqti','Qanday','Botga yuborilgan','Javob','Yig‘ilishga keldi'].map(q).join(',')];
     egIvRows().forEach(function(i,k){ lines.push([k+1,i.n,i.c,i.seenAt?'Ko‘rdi':'Ko‘rmadi',i.seenAt?new Date(i.seenAt).toLocaleString('ru-RU'):'',i.seenAt?(i.via==='bot'?'Bot':'QR'):'',
-      i.sendStatus==='sent'?'Ha':(i.sendStatus==='nolink'?'Botga ulanmagan':(i.sendStatus==='nophone'?'Raqam yo‘q':'Yo‘q'))].map(q).join(',')); });
+      i.sendStatus==='sent'?'Ha':(i.sendStatus==='nolink'?'Botga ulanmagan':(i.sendStatus==='nophone'?'Raqam yo‘q':'Yo‘q')),i.rsvp==='yes'?'Kelaman':(i.rsvp==='no'?'Kelmaydi':''),i.came?'Ha':''].map(q).join(',')); });
     attDl(('taklifnoma_'+(m.date||'')+'_'+(m.cls||'')+'_'+f+'.csv').replace(/[^A-Za-z0-9_.\-]/g,'_'),'\ufeff'+lines.join('\r\n'),'text/csv'); }
   function egIvCopy(){ var t=egIvRows().map(function(i){ return i.n; }).join('\n'); if(!t) return egMsg('Ro‘yxat bo‘sh');
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ egMsg('Nusxalandi: '+egIvRows().length+' ta ism'); },function(){ egMsg('Nusxalab bo‘lmadi'); }); else egMsg('Brauzer nusxalashga ruxsat bermadi'); }
@@ -4324,6 +4369,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   $('#eg_isend').addEventListener('click',function(){ var v=egInvVals(), mid=egIvMid(v); if(!EG.iv||EG.iv.mid!==mid||!egIvList().length) return egMsg('Avval sinfni tanlab, QR tasdig‘ini faollashtiring'); egIvSend(mid,'unsent'); });
   $('#eg_ilist').addEventListener('click',function(e){ var b=e.target.closest('[data-iva]'); if(!b) return; var a=b.getAttribute('data-iva'), S=EG.ivl||{}, mid=b.getAttribute('data-mid')||S.open;
     if(a==='open') egIvOpen(mid); else if(a==='del') egIvDelete(mid); else if(a==='flt'){ S.filter=b.getAttribute('data-f'); egIvRender(); }
+    else if(a==='came'){ var tk=b.getAttribute('data-t'), it=(S.items||[]).filter(function(x){ return x.t===tk; })[0]; if(it){ var nv=!it.came; egIvCall({act:'iv_came',mid:S.open,t:tk,came:nv}).then(function(x){ if(x.s===200){ it.came=nv; egIvRender(); egIvLoadList(); } else egMsg('Belgilab bo‘lmadi'); }).catch(function(){ egMsg('Internet yoki server xatosi'); }); } }
     else if(a==='send') egIvSend(mid,'unsent'); else if(a==='resend') egIvSend(mid,'unseen'); else if(a==='csv') egIvCsv(); else if(a==='copy') egIvCopy();
     else if(a==='close'){ S.open=''; egIvRender(); } });
   $('#eg_clear').addEventListener('click',egClear); $('#eg_histr').addEventListener('click',function(){ egHistLoad(true) });
@@ -4711,12 +4757,14 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     var year = y ? bl(y)+'-yil.' : '202'+bl('','')+'-yil.';
     return 'Sana: "'+bl(d)+'" '+bl(m,'m')+' '+year;
   }
+  function letterTheme(){ var v=lget('m28_lth')||'0'; return /^[1-4]$/.test(v)?v:'0'; }
   function letterHTML(f,qr){
     var sg=sigFor(f), K=kindOf(f);
     var admins=settings.admins.filter(function(a){return a.name&&a.name.trim()}).map(function(a){
       return '<div class="a">'+(a.role?'<span class="r">'+esc(a.role)+'</span>':'')+'<span class="n">'+esc(a.name)+'</span></div>';
     }).join('');
-    return '<div class="letter">'+wmHTML(slotWmOf(f),105)+
+    var th=letterTheme();
+    return '<div class="letter'+(th==='1'?' lt1':(th!=='0'?' lc lc'+th:''))+'">'+(th==='1'?'<i class="lfr"></i>':'')+wmHTML(slotWmOf(f),105)+
       '<div class="l-head"><div class="l-school">'+esc(settings.school)+'</div><div class="l-title'+(K.t.length>19?' long':'')+'">'+K.t+'</div></div>'+
       '<div class="l-row"><span class="lb">O\'quvchi:</span><span class="fill">'+esc(f.name)+'</span><span class="lb">Sinf:</span><span class="fill w-sm">'+esc(f.cls)+'</span></div>'+
       '<div class="l-row"><span class="lb">Ota-onasi (F.I.Sh):</span><span class="fill">'+esc(f.parent)+'</span></div>'+
@@ -4779,6 +4827,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       var sm=$('#slots .slot.on small'); if(sm) sm.textContent=slotLabel(slots[cur]);
     });
   });
+  (function(){ var sel=document.getElementById('f_th'); sel.value=letterTheme(); sel.addEventListener('change',function(){ lset('m28_lth',this.value); renderSheet(); }); })();
   document.getElementById('f_wm').addEventListener('change',function(){ slots[cur].wm=this.checked?1:0; saveSlots(); renderSheet(); });
   function applyKindUI(){
     var k=slots[cur].kind||'', K=kindInfo(k);
@@ -6968,6 +7017,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     }
     attRender();
   });
+  (function(){ var sel=$('#att_th'), tab=$('#tab-att'); function ap(v){ [1,2,3].forEach(function(k){ tab.classList.remove('att-th'+k); }); if(/^[1-3]$/.test(v)) tab.classList.add('att-th'+v); }
+    var v0=lget('m28_ath')||'0'; sel.value=/^[0-3]$/.test(v0)?v0:'0'; ap(sel.value); sel.addEventListener('change',function(){ lset('m28_ath',this.value); ap(this.value); }); })();
   $('#attPrintBtn').addEventListener('click',function(){
     var s=document.createElement('style'); s.id='attPg'; s.textContent='@page{size:A4 landscape;margin:8mm}'; document.head.appendChild(s);
     var rm=function(){var x=document.getElementById('attPg'); if(x) x.remove(); window.removeEventListener('afterprint',rm)};
