@@ -205,6 +205,14 @@ async function tgSendDocument(chatId, base64, filename, caption) {
   if (!j.ok) throw new Error(j.description || 'sendDocument xato');
   return j;
 }
+/* Taklifnoma xabari tugmalari (studiya): Kelaman / Kela olmayman + Ko'rdim + Ochish. st = { rsvp: 'yes'|'no', seen: true } */
+function ivKeyboard(t, lang, tok, st) {
+  st = st || {};
+  return { inline_keyboard: [
+    [{ text: t(lang, st.rsvp === 'yes' ? 'btn_iv_yes_on' : 'btn_iv_yes'), callback_data: 'ivy|' + tok }, { text: t(lang, st.rsvp === 'no' ? 'btn_iv_no_on' : 'btn_iv_no'), callback_data: 'ivn|' + tok }],
+    [{ text: t(lang, st.seen ? 'btn_iv_done' : 'btn_iv_seen'), callback_data: st.seen ? 'noop' : 'iv|' + tok }, { text: t(lang, 'btn_iv_open'), url: ORIGIN + '/platforma#iv=' + tok }]
+  ] };
+}
 async function isAdminEmail(email) {
   email = String(email || '').toLowerCase();
   if (!email) return false;
@@ -213,4 +221,4 @@ async function isAdminEmail(email) {
   return d.exists;
 }
 
-module.exports = { db, adminAuth, normPhone, tgApi, tgSendDocument, isAdminEmail, TH, themeHead, THEME_CSS, themeWidget, PROJECT, API_KEY, ORIGIN, OWNER, FS, CATS, esc, fdate, fmtBody, plain, getDoc, publishedNews, videoEmbed, videosOf, videoHTML, footerHTML, toObj };
+module.exports = { db, adminAuth, normPhone, tgApi, tgSendDocument, ivKeyboard, isAdminEmail, TH, themeHead, THEME_CSS, themeWidget, PROJECT, API_KEY, ORIGIN, OWNER, FS, CATS, esc, fdate, fmtBody, plain, getDoc, publishedNews, videoEmbed, videosOf, videoHTML, footerHTML, toObj };
