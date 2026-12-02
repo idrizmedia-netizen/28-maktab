@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     try { decoded = await fbAuth.verifyIdToken(m[1]); }
     catch (e) {
       console.error('verifyIdToken xato:', e && e.code, e && e.message);
-      res.status(401).json({ error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60) });
+      res.status(401).json({ error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60), msg: String((e && e.message) || '').slice(0, 260) });
       return;
     }
 
