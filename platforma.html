@@ -5502,9 +5502,22 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   /* server xato kodlarini tushunarli matnga aylantiradi */
   function tgErrText(b){ var e=b&&b.error, d=b&&b.detail?' ('+b.detail+')':'';
     if(e==='server-config') return "serverda Firebase xizmat kaliti sozlanmagan yoki noto'g'ri (Vercel → Settings → Environment Variables → FIREBASE_SERVICE_ACCOUNT_JSON, keyin qayta deploy)";
-    if(e==='invalid-token') return "kirish tasdiqlanmadi"+d+". Sahifani yangilab (Ctrl+F5) qayta kiring. Yordam bermasa, Vercel → Logs da «verifyIdToken xato» yozuviga qarang";
+    if(e==='invalid-token'){ var m=String(b.msg||''), pr=/Expected "([^"]+)" but got "([^"]+)"/.exec(m);
+      if(/incorrect "aud"/.test(m) && pr) return "Vercel'dagi Firebase kaliti '"+pr[1]+"' loyihasiniki, sayt esa '"+pr[2]+"' loyihasidan foydalanadi. Firebase Console → '"+pr[2]+"' → Project settings → Service accounts → «Generate new private key», keyin Vercel'da FIREBASE_SERVICE_ACCOUNT_JSON ni shu JSON bilan almashtirib, Redeploy qiling";
+      if(/Decoding Firebase ID token failed/.test(m)) return "token buzilgan"+d+". Sahifani yangilab (Ctrl+F5) qayta kiring";
+      if(/"kid" claim|expired/.test(m)) return "kirish muddati tugagan"+d+". Sahifani yangilab (Ctrl+F5) qayta kiring";
+      return "kirish tasdiqlanmadi"+d+(m?" — server: "+m:"")+". Sahifani yangilab (Ctrl+F5) qayta kiring"; }
     if(e==='permission-denied') return "bu amalga ruxsatingiz yo'q";
     return e; }
+  /* 401/500 bo'lsa: server o'z sozlamasini tekshirib, aniq sababini aytadi (maxfiy qiymatlarsiz) */
+  function tgDiag(msgSel, base){
+    if(!curUser) return;
+    curUser.getIdToken(true).then(function(tok){ return fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({act:'diag'})}); })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(!d||!d.hint) return;
+        setMsg(msgSel, "Yuborib bo'lmadi: "+base+" | TASHXIS: "+d.hint+" [kalit: "+(d.keyEnv?d.keyEnv+', loyiha '+(d.keyProject||'?'):'YO\'Q')+"; sayt loyihasi: "+d.siteProject+"; Admin: "+d.adminInit+"; Firestore: "+(d.firestore||'-')+"; token: "+d.token+"]", 'err'); })
+      .catch(function(){});
+  }
   function sendTelegramNotice(f, btn, msgSel){
     var phone=normPhone(f.phone);
     if(!phone) return setMsg(msgSel, "Avval ota-ona Telegram raqamini kiriting", 'err');
@@ -5543,7 +5556,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
         try{ learnRosterFromStudent(f); }catch(e){ console.warn("Bazani yangilashda xato:", e); }
       }
       else if(st==='not_linked') setMsg(msgSel, "Bu raqam botga ulanmagan. Ota-onadan botni ochib, raqamini ulashishni so'rang (Sozlamalar → Telegram)", 'err');
-      else if(res.body && res.body.error) setMsg(msgSel, "Yuborib bo'lmadi: "+tgErrText(res.body), 'err');
+      else if(res.body && res.body.error){ setMsg(msgSel, "Yuborib bo'lmadi: "+tgErrText(res.body), 'err'); if(res.body.error==='invalid-token'||res.body.error==='server-config') tgDiag(msgSel, tgErrText(res.body)); }
       else setMsg(msgSel, "Noma'lum natija", 'err');
     }).catch(function(e){
       setMsg(msgSel, "Yuborib bo'lmadi: "+(e&&e.message||e), 'err');
