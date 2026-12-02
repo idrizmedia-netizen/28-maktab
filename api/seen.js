@@ -15,7 +15,7 @@
  *  - yozishni faqat shu server bajaradi (Firestore qoidalarida letter_acks ga yozish yopiq).
  */
 const crypto = require('crypto');
-const { db, adminAuth, isAdminEmail, normPhone, tgApi, ivKeyboard } = require('./_lib');
+const { db, adminAuth, isAdminEmail, normPhone, tgApi, ivKeyboard, PROJECT } = require('./_lib');
 const { t: tr, normLang } = require('./_i18n');
 
 const WINDOW_MS = 10 * 60 * 1000, MAX_REQ = 40;
@@ -79,7 +79,7 @@ async function ivAdmin(req, res, b, act) {
   if (!m) { out(res, 401, { error: 'unauthenticated' }); return; }
   let fbAuth, dec;
   try { fbAuth = adminAuth(); } catch (e) { console.error('Firebase Admin ishga tushmadi:', e && e.message); out(res, 500, { error: 'server-config' }); return; }
-  try { dec = await fbAuth.verifyIdToken(m[1]); } catch (e) { console.error('verifyIdToken xato:', e && e.code, e && e.message); out(res, 401, { error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60) }); return; }
+  try { dec = await fbAuth.verifyIdToken(m[1]); } catch (e) { console.error('verifyIdToken xato:', e && e.code, e && e.message); out(res, 401, { error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60), msg: String((e && e.message) || '').slice(0, 260) }); return; }
   const email = String(dec.email || '').toLowerCase();
   if (!dec.email_verified || !(await isAdminEmail(email))) { out(res, 403, { error: 'permission-denied' }); return; }
   let role = 'owner', classes = [];
@@ -228,12 +228,42 @@ async function ivPublic(req, res, b, act) {
   out(res, 200, { ok: true, name: d.name || '', cls: d.cls || '', meet: d.meet || {}, seen: !!d.seenAt, at: d.seenAt || 0, rsvp: d.rsvp || '' });
 }
 
+/* ===== Tashxis: «Telegramda xabar berish» yoki taklifnoma 401 bersa, sababini ko'rsatadi. Hech qanday maxfiy qiymat qaytarilmaydi. =====
+ * GET /api/seen?diag=1  yoki  POST { act: 'diag' } (+ ixtiyoriy Authorization: Bearer <ID token>) */
+const KEY_NAMES = ['FIREBASE_SERVICE_ACCOUNT_JSON', 'FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'FIREBASE_ADMIN_KEY', 'FIREBASE_ADMIN_CREDENTIALS', 'GOOGLE_SERVICE_ACCOUNT', 'GOOGLE_SERVICE_ACCOUNT_KEY', 'SERVICE_ACCOUNT', 'SERVICE_ACCOUNT_JSON', 'FIREBASE_KEY'];
+async function diag(req, res) {
+  const r = { siteProject: PROJECT, keyEnv: '', keyProject: '', keyHasPrivateKey: false, telegramToken: !!(process.env.TELEGRAM_TOKEN || process.env.TELEGRAM_BOT_TOKEN), parentSecret: !!process.env.PARENT_SECRET, adminInit: '', firestore: '', token: 'berilmadi' };
+  for (const n of KEY_NAMES) {
+    let raw = String(process.env[n] || '').trim(); if (!raw) continue;
+    try { if (raw[0] !== '{') raw = Buffer.from(raw, 'base64').toString('utf8'); const j = JSON.parse(raw); if (j.client_email && j.private_key) { r.keyEnv = n; r.keyProject = String(j.project_id || ''); r.keyHasPrivateKey = true; break; } } catch (e) { r.keyEnv = n + ' (o\'qib bo\'lmadi)'; }
+  }
+  if (!r.keyEnv && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) { r.keyEnv = 'FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY'; r.keyHasPrivateKey = true; }
+  let fa = null;
+  try { fa = adminAuth(); r.adminInit = 'ok'; } catch (e) { r.adminInit = String((e && e.message) || e).slice(0, 140); }
+  if (fa) {
+    try { await db().collection('admins').limit(1).get(); r.firestore = 'ok'; } catch (e) { r.firestore = String((e && (e.code || e.message)) || e).slice(0, 140); }
+    const m = /^Bearer (.+)$/.exec(String((req.headers && req.headers.authorization) || ''));
+    if (m) {
+      try { const d = await fa.verifyIdToken(m[1]); r.token = 'ok (loyiha: ' + d.aud + ', email tasdiqlangan: ' + (d.email_verified ? 'ha' : 'YO\'Q') + ')'; }
+      catch (e) { r.token = String((e && e.code) || '') + ': ' + String((e && e.message) || e).slice(0, 200); }
+    }
+  }
+  r.hint = !r.keyEnv ? 'Vercel\'da Firebase xizmat kaliti topilmadi (FIREBASE_SERVICE_ACCOUNT_JSON). Qo\'shib, qayta deploy qiling.'
+    : (r.keyProject && r.keyProject !== PROJECT ? 'Xizmat kaliti boshqa loyihaniki (' + r.keyProject + '), sayt esa ' + PROJECT + ' ishlatadi. To\'g\'ri loyihaning kalitini qo\'ying.'
+    : (r.adminInit !== 'ok' ? 'Kalit o\'qildi, lekin Firebase Admin ishga tushmadi (kalit buzilgan bo\'lishi mumkin).'
+    : (/incorrect "aud"|incorrect "iss"/.test(r.token) ? 'Token va serverdagi kalit turli Firebase loyihalariniki: Vercel\'dagi kalitni ' + PROJECT + ' loyihasidan qayta yarating.'
+    : (r.token !== 'berilmadi' && r.token.indexOf('ok') !== 0 ? 'Server sozlamasi to\'g\'ri, lekin token qabul qilinmadi: sahifani yangilab (Ctrl+F5) qayta kiring.' : 'Server sozlamasi to\'g\'ri ko\'rinadi.'))));
+  out(res, 200, r);
+}
+
 module.exports = async (req, res) => {
   try {
+    if (req.method === 'GET' && req.query && String(req.query.diag) === '1') { await diag(req, res); return; }
     if (req.method !== 'POST') { out(res, 405, { error: 'method' }); return; }
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
     b = b || {};
+    if (b.act === 'diag') { await diag(req, res); return; }
     if (['iv_issue', 'iv_status', 'iv_list', 'iv_delete', 'iv_send', 'iv_came'].indexOf(b.act) >= 0) { await ivAdmin(req, res, b, b.act); return; }
     if (b.act === 'iv_check' || b.act === 'iv_ack' || b.act === 'iv_rsvp') { await ivPublic(req, res, b, b.act); return; }
     const t = String(b.t || '').toLowerCase();
