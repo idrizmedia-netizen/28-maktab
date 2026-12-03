@@ -964,8 +964,7 @@ table.les-t .tr{display:flex;gap:4px}table.les-t .tr .inp{min-width:0;flex:1}tab
 .eg-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
 .eg-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .eg-stage{display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px 0;overflow:hidden}
-.eg-w{width:calc(794px*.42);height:calc(1123px*.42);flex:none}.eg-w .egp{zoom:.42}
-@media(min-width:720px){.eg-w{width:calc(794px*.7);height:calc(1123px*.7)}.eg-w .egp{zoom:.7}}
+.eg-w{width:calc(794px*var(--egz,.42));height:calc(1123px*var(--egz,.42));flex:none}.eg-w .egp{zoom:var(--egz,.42)}
 
 .egp{width:794px;height:1123px;background:#143A7B;padding:24px;color:#143A7B;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 .egp,.egp *{box-sizing:border-box}
@@ -979,6 +978,13 @@ table.les-t .tr{display:flex;gap:4px}table.les-t .tr .inp{min-width:0;flex:1}tab
 .egp .cap{color:#8A6414;font-size:15px;margin-top:6px}
 .egp .pr{margin-top:auto;font-size:17px;line-height:1.5}.egp .ad{color:#8A6414;font-weight:700;font-size:16px;margin-top:10px}
 .egl{width:1123px;height:794px}.egl .in{padding:34px 60px 30px}
+.egp .kgt{width:100%;border-collapse:collapse;margin-top:22px;font-size:17px}
+.egp .kgt th{background:#143A7B;color:#fff;font-size:14px;letter-spacing:.5px;text-align:left;padding:13px 12px}
+.egp .kgt td{padding:18px 12px;text-align:left;border-bottom:1px solid rgba(20,58,123,.22);vertical-align:middle}
+.egp .kgt td.kd{width:34%;font-weight:700}.egp .kgt td.kc{width:12%;text-align:center}
+.egp .kgt tr:nth-child(even) td{background:rgba(20,58,123,.045)}
+.egp.th3 .kgt th{background:#F2B632;color:#143A7B}.egp.th3 .kgt td{border-bottom-color:rgba(255,255,255,.22)}.egp.th3 .kgt tr:nth-child(even) td{background:rgba(255,255,255,.07)}
+.egp.th4 .kgt th{background:#1E7A4F}.egp.th5 .kgt th{background:#7B2233}
 /* Boshqa bo'limlar (portret) uchun dizaynlar: th1 Zamonaviy, th2 Oltin ramka, th3 Tun. Klassik = hech qanday th klassi yo'q */
 .egp.th1{background:#fff;padding:0}
 .egp.th1 .in{border:0;border-left:58px solid #143A7B;padding:56px 70px 44px 40px}
@@ -1135,10 +1141,38 @@ table.les-t .tr{display:flex;gap:4px}table.les-t .tr .inp{min-width:0;flex:1}tab
 
 .eg-ivp{margin-top:10px}.ivm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}.ivm .grow{flex:1;min-width:200px;font-size:14px}.ivd{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft)}.ivr{padding:3px 0;font-size:14px}.ivr small{color:var(--muted,#667)}
 .eg-modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}.eg-g{margin-top:12px}.eg-row{display:grid;grid-template-columns:110px 1.6fr 1fr auto auto;gap:6px;margin-bottom:6px}
-@media(max-width:640px){.eg-row{grid-template-columns:1fr 1fr}.eg-row input[data-k="n"]{grid-column:1/-1}}
-.eg-wl{width:calc(1123px*.3)!important;height:calc(794px*.3)!important}.eg-wl .egp{zoom:.3!important}
-@media(min-width:720px){.eg-wl{width:calc(1123px*.62)!important;height:calc(794px*.62)!important}.eg-wl .egp{zoom:.62!important}}
+.eg-wl{width:calc(1123px*var(--egzl,.3))!important;height:calc(794px*var(--egzl,.3))!important}.eg-wl .egp{zoom:var(--egzl,.3)!important}
 .eg-site{border-top:1px solid var(--line);padding-top:10px}
+/* ---- O'quvchilar kengashi ---- */
+.kg-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.kg-bar .inp{width:auto;flex:1 1 150px}
+.kg-sr{margin:8px 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.kg-sr div{padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.kg-sc{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:8px}
+.kg-sc table{border-collapse:separate;border-spacing:0;width:100%}
+.kg-sc th,.kg-sc td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px;vertical-align:top}
+.kg-sc thead th{position:sticky;top:0;background:var(--brand);color:var(--brand-ink);z-index:2;font-size:12px;min-width:150px}
+.kg-sc th.cl,.kg-sc td.cl{position:sticky;left:0;background:var(--card);z-index:1;min-width:72px;font-weight:700}
+.kg-sc thead th.cl{background:var(--brand);color:var(--brand-ink);z-index:3}
+.kg-sc td.f{background:var(--brand-soft)}.kg-sc td.el{background:#dff5e3;color:#14231c}
+.kg-sc .inp{padding:7px 8px;font-size:13px}.kg-sc .kg-vt{margin-top:4px;width:84px}
+.kg-sc td.tot,.kg-sc tfoot td{text-align:center;font-weight:700}.kg-sc tfoot td{position:sticky;bottom:0;background:var(--card)}
+.kg-sc .cell{cursor:pointer;vertical-align:middle}.kg-sc .cell:hover{outline:2px solid var(--brand)}
+.kg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.kg-card{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card)}.kg-card .inp{margin-top:6px}
+.kg-dir{font-weight:700}.kg-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kg-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#tab-kengash .chip{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+#tab-kengash .mut{color:var(--muted)}
+@media(max-width:700px){.kg-bar .btn{flex:1 1 auto;min-height:44px}#tab-kengash .inp{font-size:16px;min-height:44px}}
+/* ---- 'Eng yaxshilar' va boshqa studiya bo'limlari: telefonga moslash ---- */
+@media(max-width:640px){
+  .eg-row{grid-template-columns:1fr 48px 48px;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft)}
+  .eg-row select{order:1}.eg-row .btn[data-a="ph"]{order:2}.eg-row .btn[data-a="del"]{order:3}
+  .eg-row input[data-k="n"]{order:4;grid-column:1/-1}.eg-row input[data-k="c"]{order:5;grid-column:1/-1}
+  .eg-row .inp,.eg-row .btn{min-height:46px;font-size:16px}.eg-row .btn{padding:0}
+  .eg-form .inp,.eg-form select,.eg-form textarea,#tab-eng textarea.inp,#tab-eng .inp{font-size:16px}
+  .eg-btns .btn{flex:1 1 calc(50% - 10px);min-height:46px}.eg-modes .btn{flex:1 1 calc(50% - 8px);min-height:44px}
+  .eg-stage{padding:10px 0;gap:12px}
+}
 
 .les-cf{background:#fff4e5;border:1.5px solid #f0b252;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13.5px;color:#6a3b00}
 .les-cf ul{margin:6px 0;padding-left:18px}.les-cf li{margin:3px 0}
@@ -1204,6 +1238,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
             <button type="button" class="dd-item" data-tab="tletter"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="tx"><b>O'qituvchilar xati</b><small>Ogohlantirish xatini yozish</small></span></button>
             <button type="button" class="dd-item" data-tab="tlog"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></span><span class="tx"><b>O'qituvchilar ro'yxati</b><small>Yozilgan xatlar tarixi</small></span></button>
             <button type="button" class="dd-item" data-tab="eng"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span class="tx"><b>Eng yaxshilar</b><small>Chorak, yarim yillik, yil e'lonlari</small></span></button>
+            <button type="button" class="dd-item" data-tab="kengash"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="tx"><b>O'quvchilar kengashi</b><small>Nomzodlar, saylanganlar, yuklab olish</small></span></button>
           </div>
         </div>
         <div class="grp dd" data-grp="att">
@@ -1523,7 +1558,20 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     </section>
 
     <!-- Statistika -->
-    <section id="tab-eng" class="hidden">
+    <section id="tab-kengash" class="hidden">
+  <div class="card kg">
+    <h2 style="margin:0 0 4px">🗳️ O‘quvchilar kengashi</h2>
+    <p class="hint">Maktablar bo‘yicha nomzodlar (har sinf, har yo‘nalish) va saylangan o‘quvchilar. Ma‘lumot avtomatik saqlanadi. Istalgan vaqt sinf yoki maktab kengashini PDF/Excel qilib yuklab olasiz («⬇️ Yuklab olish»).</p>
+    <div class="kg-bar" id="kgTabs"></div>
+    <div class="kg-bar"><input class="inp" id="kgQ" placeholder="🔍 O‘quvchi ismi bo‘yicha qidirish (barcha maktablar)"></div>
+    <div id="kgSr" class="kg-sr hidden"></div>
+    <div id="kgMain"></div>
+    <div class="msg" id="kgMsg"></div>
+    <div class="hint" id="kgSync"></div>
+    <input type="file" id="kgFile" accept=".json,application/json" hidden>
+  </div>
+</section>
+<section id="tab-eng" class="hidden">
       <div class="card">
         <h2>E'lonlar studiyasi</h2>
         <p class="hint">Maktab e'lonlar taxtasi uchun A4 hujjatlar. Turini tanlang, ma'lumotni kiriting, chop eting yoki PDF qiling. Eng yaxshilar, chorak natijalari va bayram e'lonlarini saytda ham e'lon qilish mumkin.</p>
@@ -3874,6 +3922,13 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
 .egp .cap{color:#8A6414;font-size:15px;margin-top:6px}
 .egp .pr{margin-top:auto;font-size:17px;line-height:1.5}.egp .ad{color:#8A6414;font-weight:700;font-size:16px;margin-top:10px}
 .egl{width:1123px;height:794px}.egl .in{padding:34px 60px 30px}
+.egp .kgt{width:100%;border-collapse:collapse;margin-top:22px;font-size:17px}
+.egp .kgt th{background:#143A7B;color:#fff;font-size:14px;letter-spacing:.5px;text-align:left;padding:13px 12px}
+.egp .kgt td{padding:18px 12px;text-align:left;border-bottom:1px solid rgba(20,58,123,.22);vertical-align:middle}
+.egp .kgt td.kd{width:34%;font-weight:700}.egp .kgt td.kc{width:12%;text-align:center}
+.egp .kgt tr:nth-child(even) td{background:rgba(20,58,123,.045)}
+.egp.th3 .kgt th{background:#F2B632;color:#143A7B}.egp.th3 .kgt td{border-bottom-color:rgba(255,255,255,.22)}.egp.th3 .kgt tr:nth-child(even) td{background:rgba(255,255,255,.07)}
+.egp.th4 .kgt th{background:#1E7A4F}.egp.th5 .kgt th{background:#7B2233}
 /* Boshqa bo'limlar (portret) uchun dizaynlar: th1 Zamonaviy, th2 Oltin ramka, th3 Tun. Klassik = hech qanday th klassi yo'q */
 .egp.th1{background:#fff;padding:0}
 .egp.th1 .in{border:0;border-left:58px solid #143A7B;padding:56px 70px 44px 40px}
@@ -4044,7 +4099,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function egPer(){ var per=$('#eg_per').value, yr=$('#eg_yr').value.trim(), full=per.indexOf('Butun')===0;
     return {per:per,yr:yr,full:full,label:full?yr+' O‘QUV YILI YAKUNI':per.toUpperCase()+'  •  '+yr+' O‘QUV YILI',tit:full?yr+' o‘quv yili':per}; }
   function egQr(){ if(EG.noqr||EG.m==='cert'||EG.m==='letter'||!$('#eg_qr').checked) return ''; var u=location.origin+'/#/yangiliklar'; try{ return '<div class="qr">'+qrSvg(u)+'<div>'+esc(location.hostname)+'</div></div>'; }catch(e){ return ''; } }
-  function egTheme(){ var th=($('#eg_th')||{}).value||'0'; return /^[1-6]$/.test(th)?th:'0'; }
+  function egTheme(){ var th=(EG.thv!=null?EG.thv:(($('#eg_th')||{}).value||'0')); return /^[1-6]$/.test(th)?th:'0'; }
   function egThx(th){ return th==='1'?'<i class="zs1"></i><i class="zs2"></i>':th==='2'?'<i class="zfr"></i><i class="zc a"></i><i class="zc b"></i><i class="zc c"></i><i class="zc d"></i>':(th==='3'||th==='4'||th==='5')?'<i class="zfr"></i>':th==='6'?'<i class="zs2"></i>':''; }
   function egShell(inner,land){ var th=land?'0':egTheme(); return '<div class="egp'+(land?' egl':'')+(th!=='0'?' th'+th:'')+'"><div class="in">'+egThx(th)+inner+(land?'':egQr())+'</div></div>'; }
   function egHead(w){ var im='<img class="hd" style="width:'+(w||440)+'px" src="icons/eng/header.jpg" alt="28-maktab">'; return egTheme()==='6'?'<div class="hdw">'+im+'</div>':im; }
@@ -4096,7 +4151,172 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     if(m==='res') return {h:[egRes()],land:false};
     return {h:[egHol()],land:false}; }
   function egMsg(t){ var e=$('#eg_msg'); if(e) e.textContent=t||''; }
-  function egDraw(){ var P=egPages(false); $('#eg_stage').innerHTML=P.h.map(function(h){return '<div class="eg-w'+(P.land?' eg-wl':'')+'">'+h+'</div>'}).join(''); try{lset('m28_egyr',$('#eg_yr').value)}catch(e){} egSaveLater(); }
+  /* telefonda ham to'liq ko'rinishi uchun sahifa oldindan ko'rinishini ekran kengligiga moslaydi */
+  function egFitZoom(){ var st=$('#eg_stage'); if(!st) return; var w=st.clientWidth||(st.parentNode&&st.parentNode.clientWidth)||320;
+    st.style.setProperty('--egz',Math.max(.2,Math.min(.7,(w-6)/794)).toFixed(3)); st.style.setProperty('--egzl',Math.max(.2,Math.min(.62,(w-6)/1123)).toFixed(3)); }
+  window.addEventListener('resize',function(){ var t=$('#tab-eng'); if(t&&!t.classList.contains('hidden')) egFitZoom(); });
+  window.addEventListener('orientationchange',function(){ setTimeout(function(){ var t=$('#tab-eng'); if(t&&!t.classList.contains('hidden')) egFitZoom(); },250); });
+  /* ===== O'quvchilar kengashi (kengash_oflayn.html asosida): nomzodlar, saylanganlar, yuklab olish ===== */
+  var KG_KEY='kengash_v1';
+  var KG_DEF={dirs:[['👑','Kelajak lideri'],['📖','Ta‘lim'],['🎭','Madaniyat'],['💻','IT va sun‘iy intellekt'],['🏅','Sport'],['🍃','Ekologiya'],['📢','Media'],['👥','Ijtimoiy tashabbus']],
+    classes:['5-sinf','6-sinf','7-sinf','8-sinf','9-sinf','10-sinf','11-sinf'],schools:[{n:'28-maktab',d:{},e:{}}],cur:0,u:0};
+  var KG={S:null,tab:'t',delAsk:-1,cls:'',dlS:0,dlC:'',th:'2',_t:null,init:false};
+  function kgNorm(s){ if(!s||!s.schools||!s.schools.length||!s.dirs||!s.classes) return null; s.schools.forEach(function(x){ if(!x.d) x.d={}; if(!x.e) x.e={}; }); if(s.cur==null||s.cur<0||s.cur>=s.schools.length) s.cur=0; if(!s.u) s.u=0; return s; }
+  function kgLoadLocal(){ var s=null; try{ s=JSON.parse(lget(KG_KEY)||'null'); }catch(e){} return kgNorm(s)||JSON.parse(JSON.stringify(KG_DEF)); }
+  function kgK(c,i){ return c+'::'+i; }
+  function kgSc(){ return KG.S.schools[KG.S.cur]; }
+  function kgMsg(t,c){ var m=$('#kgMsg'); if(!m) return; m.textContent=t||''; m.className='msg '+(c||''); clearTimeout(m._t); if(t&&c==='ok') m._t=setTimeout(function(){ m.textContent=''; },3500); }
+  function kgSync(t){ var e=$('#kgSync'); if(e) e.textContent=t||''; }
+  function kgSave(){ KG.S.u=Date.now(); try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} clearTimeout(KG._t); KG._t=setTimeout(kgPush,1500); }
+  function kgPush(){
+    if(!db||!curUser||!newsAllowed()){ kgSync('Ma‘lumot faqat shu qurilmada saqlanmoqda (bulutga yozish uchun to‘liq admin kerak).'); return; }
+    db.collection('adminonly').doc('kengash').set({data:KG.S,updatedAt:KG.S.u}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'); });
+  }
+  function kgPull(){
+    if(!db||!curUser) return;
+    db.collection('adminonly').doc('kengash').get().then(function(d){
+      var c=d.exists?d.data():null, cs=c&&kgNorm(c.data);
+      if(cs&&(cs.u||0)>(KG.S.u||0)){ KG.S=cs; try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} kgRender(); kgSync('☁️ Bulutdagi yangi ma‘lumot yuklandi.'); }
+      else if(!cs||(KG.S.u||0)>(cs.u||0)){ if(KG.S.u) kgPush(); }
+      else kgSync('☁️ Bulut bilan bir xil.');
+    }).catch(function(){ kgSync('Bulutga ulanib bo‘lmadi, ma‘lumot shu qurilmada.'); });
+  }
+  function kgInit(){ if(!KG.init){ KG.S=kgLoadLocal(); KG.cls=KG.S.classes[0]||''; KG.init=true; kgPull(); } kgRender(); }
+  function kgFilled(s,i){ var o=[]; KG.S.classes.forEach(function(c){ var x=s.d[kgK(c,i)]; if(x&&x.name&&x.name.trim()) o.push([c,x]); }); return o; }
+  function kgElected(s,i){ var x=s.e&&s.e[i]; return x&&x.name&&x.name.trim()?[x.cls||'',x]:null; }
+  function kgNElected(s){ var n=0; KG.S.dirs.forEach(function(d,i){ if(kgElected(s,i)) n++; }); return n; }
+  function kgMobile(){ return window.innerWidth<=700; }
+  function kgTabs(){
+    var T=[['t','📋 Sinflar'],['m','🏫 Maktablar'],['e','🏆 Saylanganlar'],['d','⬇️ Yuklab olish'],['s','⚙️ Sozlamalar']];
+    $('#kgTabs').innerHTML=T.map(function(t){ return '<button type="button" class="btn sm'+(KG.tab===t[0]?'':' line')+'" data-kgt="'+t[0]+'">'+t[1]+'</button>'; }).join('');
+  }
+  function kgSchoolBar(){ var S=KG.S;
+    return '<div class="kg-bar"><b>Maktab:</b><select class="inp" id="kgSel" style="max-width:260px">'+S.schools.map(function(x,i){ return '<option value="'+i+'"'+(i===S.cur?' selected':'')+'>'+esc(x.n)+'</option>'; }).join('')+'</select>'+
+      '<input class="inp" id="kgNew" placeholder="Yangi maktab nomi" style="max-width:220px"><button type="button" class="btn line sm" data-kga="addsch">＋ Maktab qo‘shish</button></div>'; }
+  function kgViewTable(){
+    var S=KG.S, s=kgSc(), h=kgSchoolBar()+'<div class="hint">Har bir katakka sinfdan nomzod o‘quvchi ismini va ovoz sonini yozing. Saylanganlarni «🏆 Saylanganlar» bo‘limida kiritasiz.</div>';
+    if(kgMobile()){
+      if(S.classes.indexOf(KG.cls)<0) KG.cls=S.classes[0]||'';
+      h+='<div class="kg-bar"><b>Sinf:</b><select class="inp" id="kgCls" style="max-width:200px">'+S.classes.map(function(c){ return '<option'+(c===KG.cls?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></div>';
+      S.dirs.forEach(function(d,i){ var x=s.d[kgK(KG.cls,i)]||{}, k=esc(kgK(KG.cls,i));
+        h+='<div class="kg-card"><div class="kg-dir">'+esc(d[0])+' '+esc(d[1])+'</div><input class="inp" data-kgk="'+k+'" placeholder="Nomzod: ism familiya" value="'+esc(x.name)+'"><input class="inp" type="number" min="0" inputmode="numeric" data-kgv="'+k+'" placeholder="Ovoz soni" value="'+esc(x.votes)+'"></div>'; });
+      return h;
+    }
+    h+='<div class="kg-sc"><table><thead><tr><th class="cl">Sinf</th>'+S.dirs.map(function(d){ return '<th>'+esc(d[0])+' '+esc(d[1])+'</th>'; }).join('')+'<th>Jami</th></tr></thead><tbody>';
+    S.classes.forEach(function(c,ci){ h+='<tr><td class="cl">'+esc(c)+'</td>';
+      S.dirs.forEach(function(d,i){ var x=s.d[kgK(c,i)]||{}, k=esc(kgK(c,i)), has=x.name&&x.name.trim();
+        h+='<td class="'+(has?'f':'')+'"><input class="inp" data-kgk="'+k+'" placeholder="Ism familiya" value="'+esc(x.name)+'"><input class="inp kg-vt" type="number" min="0" data-kgv="'+k+'" placeholder="ovoz" value="'+esc(x.votes)+'"></td>'; });
+      h+='<td class="tot" id="kgrt'+ci+'"></td></tr>'; });
+    return h+'</tbody><tfoot><tr><td class="cl">Jami</td>'+S.dirs.map(function(d,i){ return '<td id="kgct'+i+'"></td>'; }).join('')+'<td id="kggt"></td></tr></tfoot></table></div>';
+  }
+  function kgTotals(){ var S=KG.S, s=kgSc(), g=0;
+    S.classes.forEach(function(c,ci){ var n=0; S.dirs.forEach(function(d,i){ var x=s.d[kgK(c,i)]; if(x&&x.name&&x.name.trim()) n++; }); g+=n; var e=$('#kgrt'+ci); if(e) e.textContent=n+'/'+S.dirs.length; });
+    S.dirs.forEach(function(d,i){ var e=$('#kgct'+i); if(e) e.textContent=kgFilled(s,i).length+'/'+S.classes.length; });
+    var gt=$('#kggt'); if(gt) gt.textContent=g; }
+  function kgViewAll(){ var S=KG.S;
+    var h='<div class="hint">Katakni bosing: o‘sha maktab jadvali ochiladi. Raqam: nomzodlar soni, yashil: saylangan o‘quvchi.</div><div class="kg-sc"><table><thead><tr><th class="cl">Maktab</th>'+S.dirs.map(function(d){ return '<th>'+esc(d[0])+' '+esc(d[1])+'</th>'; }).join('')+'<th>Saylangan</th></tr></thead><tbody>';
+    S.schools.forEach(function(s,si){ h+='<tr><td class="cl cell" data-kgo="'+si+'">'+esc(s.n)+'</td>';
+      S.dirs.forEach(function(d,i){ var e=kgElected(s,i), n=kgFilled(s,i).length;
+        h+='<td class="cell'+(e?' el':n?' f':'')+'" data-kgo="'+si+'"><div class="mut">'+n+' ta nomzod</div>'+(e?'<b>'+esc(e[1].name)+'</b><div class="hint" style="margin:0">'+esc(e[0])+(e[1].votes?' · '+esc(e[1].votes)+' ovoz':'')+'</div>':'')+'</td>'; });
+      h+='<td class="tot"><span class="chip">'+kgNElected(s)+'/'+S.dirs.length+'</span></td></tr>'; });
+    return h+'</tbody></table></div>'; }
+  function kgViewElected(){ var S=KG.S;
+    var h='<div class="hint">Har bir maktab va yo‘nalish uchun saylangan o‘quvchini kiriting: ism, sinf va ovoz soni.</div><div class="kg-grid">';
+    S.schools.forEach(function(s,si){ h+='<div class="kg-card"><div class="kg-bar" style="margin:0 0 6px"><b>🏫 '+esc(s.n)+'</b><span class="chip" id="kgch'+si+'">'+kgNElected(s)+'/'+S.dirs.length+' saylangan</span></div>';
+      S.dirs.forEach(function(d,i){ var e=(s.e&&s.e[i])||{}, k=si+'|'+i;
+        h+='<div class="kg-dir" style="margin-top:8px">'+esc(d[0])+' '+esc(d[1])+'</div><input class="inp" data-kgen="'+k+'|name" placeholder="Saylangan o‘quvchi" value="'+esc(e.name)+'"><div class="kg-two"><input class="inp" data-kgen="'+k+'|cls" placeholder="sinf" value="'+esc(e.cls)+'"><input class="inp" type="number" min="0" inputmode="numeric" data-kgen="'+k+'|votes" placeholder="ovoz" value="'+esc(e.votes)+'"></div>'; });
+      h+='</div>'; });
+    return h+'</div>'; }
+  function kgViewSet(){ var S=KG.S;
+    return '<div class="kg-grid"><div class="kg-card"><b>Yo‘nalishlar</b><div class="hint">Har qatorda: belgi|nomi</div><textarea class="inp" id="kgSd" rows="9">'+esc(S.dirs.map(function(d){ return d[0]+'|'+d[1]; }).join('\n'))+'</textarea></div>'+
+      '<div class="kg-card"><b>Sinflar</b><div class="hint">Har qatorda bitta sinf (masalan 9-A)</div><textarea class="inp" id="kgSc" rows="9">'+esc(S.classes.join('\n'))+'</textarea></div></div>'+
+      '<div class="kg-bar"><button type="button" class="btn sm" data-kga="applyset">Yo‘nalish va sinflarni saqlash</button></div>'+
+      '<div class="kg-card"><b>Maktablar</b>'+S.schools.map(function(s,i){ return '<div class="kg-bar" style="margin:6px 0 0"><input class="inp" data-kgren="'+i+'" value="'+esc(s.n)+'" style="max-width:300px"><button type="button" class="btn line sm" data-kgdel="'+i+'">'+(KG.delAsk===i?'Aniq o‘chirilsinmi?':'O‘chirish')+'</button></div>'; }).join('')+'</div>'+
+      '<div class="kg-card"><b>Matn ko‘rinishidagi zaxira</b><div class="hint">Ma‘lumotni boshqa qurilmaga ko‘chirish uchun nusxalab oling yoki shu yerga qo‘yib tiklang.</div><div class="kg-bar"><button type="button" class="btn line sm" data-kga="exp">Zaxirani ko‘rsat</button><button type="button" class="btn sm" data-kga="imp">Zaxiradan tiklash</button></div><textarea class="inp" id="kgBk" rows="5" placeholder="Zaxira matni"></textarea></div>'; }
+  function kgViewDl(){ var S=KG.S; if(KG.dlS>=S.schools.length) KG.dlS=S.cur;
+    var sOpt=S.schools.map(function(x,i){ return '<option value="'+i+'"'+(i===KG.dlS?' selected':'')+'>'+esc(x.n)+'</option>'; }).join('');
+    var cOpt='<option value="">Hamma sinflar</option>'+S.classes.map(function(c){ return '<option'+(c===KG.dlC?' selected':'')+'>'+esc(c)+'</option>'; }).join('');
+    var thOpt=[['2','Oltin ramka'],['1','Zamonaviy'],['3','Tun'],['4','Yashil'],['5','Bordo va oltin'],['6','Tepada ko‘k polosa'],['0','Klassik']].map(function(t){ return '<option value="'+t[0]+'"'+(KG.th===t[0]?' selected':'')+'>'+t[1]+'</option>'; }).join('');
+    var b=function(a,t,cls){ return '<button type="button" class="btn'+(cls||' line')+' sm" data-kga="'+a+'">'+t+'</button>'; };
+    return '<div class="kg-card"><div class="kg-form"><div><label class="fl" for="kgDlS">Maktab</label><select class="inp" id="kgDlS">'+sOpt+'</select></div><div><label class="fl" for="kgDlC">Sinf</label><select class="inp" id="kgDlC">'+cOpt+'</select></div><div><label class="fl" for="kgTh">PDF dizayni</label><select class="inp" id="kgTh">'+thOpt+'</select></div></div></div>'+
+      '<div class="kg-card"><b>🏆 Maktab kengashi (saylangan o‘quvchilar)</b><div class="hint">Tanlangan maktab uchun A4 hujjat yoki Excel jadvali.</div><div class="kg-bar">'+b('pdf-council','📄 PDF',' ')+b('csv-council','📊 Excel (CSV)')+b('pdf-council-all','📄 Hamma maktablar (PDF)')+b('csv-council-all','📊 Hamma maktablar (CSV)')+'</div></div>'+
+      '<div class="kg-card"><b>🎓 Sinf nomzodlari</b><div class="hint">Yuqorida sinf tanlansa, o‘sha sinf; «Hamma sinflar» bo‘lsa, tanlangan maktabning hamma sinflari (har sinf alohida sahifa).</div><div class="kg-bar">'+b('pdf-class','📄 PDF',' ')+b('csv-class','📊 Excel (CSV)')+'</div></div>'+
+      '<div class="kg-card"><b>💾 To‘liq zaxira</b><div class="hint">Barcha maktablar, nomzodlar va saylanganlar bitta faylda. Eski kengash_oflayn.html faylidagi «Faylga saqlash» faylini ham shu yerdan ochasiz.</div><div class="kg-bar">'+b('savef','💾 Faylga saqlash (JSON)')+b('openf','📂 Fayldan ochish')+b('print','🖨 Chop etish')+'</div></div>'; }
+  function kgRender(){
+    if(!KG.S) return; kgTabs();
+    $('#kgMain').innerHTML=KG.tab==='t'?kgViewTable():KG.tab==='m'?kgViewAll():KG.tab==='e'?kgViewElected():KG.tab==='d'?kgViewDl():kgViewSet();
+    if(KG.tab==='t') kgTotals(); }
+  function kgSearch(v){ var r=$('#kgSr'), S=KG.S; v=v.trim().toLowerCase(); if(v.length<2){ r.classList.add('hidden'); return; }
+    var out=[]; S.schools.forEach(function(s,si){ S.classes.forEach(function(c){ S.dirs.forEach(function(d,i){ var x=s.d[kgK(c,i)];
+      if(x&&x.name&&x.name.toLowerCase().indexOf(v)>-1) out.push('<div data-kgo="'+si+'"><b>'+esc(x.name)+'</b> — '+esc(s.n)+', '+esc(c)+', '+esc(d[0]+' '+d[1])+(x.votes?' · '+esc(x.votes)+' ovoz':'')+'</div>'); }); }); });
+    S.schools.forEach(function(s,si){ S.dirs.forEach(function(d,i){ var x=s.e&&s.e[i]; if(x&&x.name&&x.name.toLowerCase().indexOf(v)>-1) out.push('<div data-kgo="'+si+'">🏆 <b>'+esc(x.name)+'</b> — saylangan: '+esc(s.n)+', '+esc(d[0]+' '+d[1])+(x.cls?', '+esc(x.cls):'')+(x.votes?' · '+esc(x.votes)+' ovoz':'')+'</div>'); }); });
+    r.classList.remove('hidden'); r.innerHTML=out.length?out.slice(0,40).join(''):'<span class="mut">Hech narsa topilmadi</span>'; }
+  /* ---- yuklab olish: CSV (Excel) ---- */
+  function kgCsvRow(a){ return a.map(function(v){ return String(v==null?'':v).replace(/;/g,',').replace(/[\r\n]+/g,' '); }).join(';'); }
+  function kgCsvCouncil(list){ var L=[kgCsvRow(['Maktab','Yo‘nalish','Saylangan o‘quvchi','Sinf','Ovoz'])];
+    list.forEach(function(s){ KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); L.push(kgCsvRow([s.n,d[1],e?e[1].name:'',e?e[0]:'',e?e[1].votes:''])); }); }); return L.join('\r\n'); }
+  function kgCsvClasses(s,cl){ var L=[kgCsvRow(['Maktab','Sinf','Yo‘nalish','Nomzod','Ovoz'])];
+    cl.forEach(function(c){ KG.S.dirs.forEach(function(d,i){ var x=s.d[kgK(c,i)]; L.push(kgCsvRow([s.n,c,d[1],x&&x.name?x.name:'',x&&x.votes?x.votes:''])); }); }); return L.join('\r\n'); }
+  function kgFile(p){ return String(p).replace(/[^A-Za-z0-9\-]+/g,'_').replace(/^_+|_+$/g,'')||'kengash'; }
+  /* ---- yuklab olish: PDF (A4, tanlangan dizaynda; studiyadagi sahifa tizimi bilan bir xil) ---- */
+  function kgShell(inner){ var th=egTheme(); return '<div class="egp'+(th!=='0'?' th'+th:'')+'"><div class="in">'+egThx(th)+inner+'</div></div>'; }
+  function kgHead(t,sub){ return egHead(440)+'<div class="t1" style="font-size:'+(t.length>24?26:32)+'px">'+esc(t)+'</div><div class="pl" style="margin:6px 0 12px">'+esc(sub)+'</div><div class="gl"></div>'; }
+  function kgPageCouncil(s){ var S=KG.S, y=new Date().getFullYear();
+    var rows=S.dirs.map(function(d,i){ var e=kgElected(s,i); return '<tr><td class="kd">'+esc(d[0])+' '+esc(d[1])+'</td><td>'+(e?'<b>'+esc(e[1].name)+'</b>':'<span style="opacity:.5">—</span>')+'</td><td class="kc">'+(e?esc(e[0]):'')+'</td><td class="kc">'+(e&&e[1].votes?esc(e[1].votes):'')+'</td></tr>'; }).join('');
+    return kgShell(kgHead('O‘QUVCHILAR KENGASHI',s.n+' · '+y)+'<table class="kgt"><thead><tr><th>Yo‘nalish</th><th>Saylangan o‘quvchi</th><th>Sinf</th><th>Ovoz</th></tr></thead><tbody>'+rows+'</tbody></table><div class="ad" style="margin-top:22px">'+esc(s.n.toUpperCase())+' MA’MURIYATI</div>'); }
+  function kgPageClass(s,c){ var S=KG.S, y=new Date().getFullYear();
+    var rows=S.dirs.map(function(d,i){ var x=s.d[kgK(c,i)]; return '<tr><td class="kd">'+esc(d[0])+' '+esc(d[1])+'</td><td>'+(x&&x.name?'<b>'+esc(x.name)+'</b>':'<span style="opacity:.5">—</span>')+'</td><td class="kc">'+(x&&x.votes?esc(x.votes):'')+'</td></tr>'; }).join('');
+    return kgShell(kgHead(c.toUpperCase()+' NOMZODLARI',s.n+' · '+y)+'<table class="kgt"><thead><tr><th>Yo‘nalish</th><th>Nomzod</th><th>Ovoz</th></tr></thead><tbody>'+rows+'</tbody></table><div class="ad" style="margin-top:22px">'+esc(s.n.toUpperCase())+' MA’MURIYATI</div>'); }
+  function kgPdf(build,name){
+    var prev=EG.thv; EG.thv=KG.th; var pages; try{ pages=build(); } finally { EG.thv=prev; }
+    if(!pages.length) return kgMsg('Ma‘lumot yo‘q');
+    kgMsg('PDF tayyorlanmoqda…');
+    egShots(pages,false,2).then(function(cvs){ var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+      cvs.forEach(function(cv,i){ if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); });
+      pdf.save(name+'.pdf'); kgMsg('PDF tayyor','ok'); }).catch(function(){ kgMsg('PDF qilib bo‘lmadi. Excel (CSV) dan foydalaning.','err'); }); }
+  function kgDownload(a){
+    var S=KG.S, s=S.schools[KG.dlS]||kgSc(), cl=KG.dlC?[KG.dlC]:S.classes.slice(), d=new Date().toISOString().slice(0,10);
+    if(a==='pdf-council') kgPdf(function(){ return [kgPageCouncil(s)]; },'kengash_'+kgFile(s.n)+'_'+d);
+    else if(a==='pdf-council-all') kgPdf(function(){ return S.schools.map(kgPageCouncil); },'kengash_hamma_maktab_'+d);
+    else if(a==='pdf-class') kgPdf(function(){ return cl.map(function(c){ return kgPageClass(s,c); }); },'nomzodlar_'+kgFile(s.n)+'_'+kgFile(KG.dlC||'hamma_sinf')+'_'+d);
+    else if(a==='csv-council') attDl('kengash_'+kgFile(s.n)+'_'+d+'.csv','\ufeff'+kgCsvCouncil([s]),'text/csv;charset=utf-8');
+    else if(a==='csv-council-all') attDl('kengash_hamma_maktab_'+d+'.csv','\ufeff'+kgCsvCouncil(S.schools),'text/csv;charset=utf-8');
+    else if(a==='csv-class') attDl('nomzodlar_'+kgFile(s.n)+'_'+kgFile(KG.dlC||'hamma_sinf')+'_'+d+'.csv','\ufeff'+kgCsvClasses(s,cl),'text/csv;charset=utf-8'); }
+  function kgBind(){
+    var root=$('#tab-kengash');
+    root.addEventListener('click',function(e){ var t=e.target, b;
+      if((b=t.closest('[data-kgt]'))){ KG.tab=b.getAttribute('data-kgt'); KG.delAsk=-1; kgRender(); return; }
+      if((b=t.closest('[data-kgo]'))){ KG.S.cur=+b.getAttribute('data-kgo'); KG.tab='t'; kgSave(); $('#kgSr').classList.add('hidden'); kgRender(); window.scrollTo(0,0); return; }
+      if((b=t.closest('[data-kgdel]'))){ var i=+b.getAttribute('data-kgdel'); if(KG.delAsk===i){ if(KG.S.schools.length>1){ KG.S.schools.splice(i,1); KG.S.cur=0; KG.dlS=0; kgSave(); } KG.delAsk=-1; } else KG.delAsk=i; kgRender(); return; }
+      if(!(b=t.closest('[data-kga]'))) return; var a=b.getAttribute('data-kga'), S=KG.S;
+      if(a==='addsch'){ var n=$('#kgNew').value.trim(); if(n){ S.schools.push({n:n,d:{},e:{}}); S.cur=S.schools.length-1; kgSave(); kgRender(); } }
+      else if(a==='applyset'){ var d=$('#kgSd').value.split('\n').filter(function(l){ return l.trim(); }).map(function(l){ var p=l.split('|'); return p.length>1?[p[0].trim(),p.slice(1).join('|').trim()]:['',l.trim()]; }), c=$('#kgSc').value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+        if(d.length&&c.length){ S.dirs=d; S.classes=c; kgSave(); kgRender(); kgMsg('Saqlandi','ok'); } }
+      else if(a==='exp') $('#kgBk').value=JSON.stringify(S);
+      else if(a==='imp'){ try{ var o=kgNorm(JSON.parse($('#kgBk').value)); if(o){ KG.S=o; KG.S.cur=0; kgSave(); KG.tab='t'; kgRender(); kgMsg('Tiklandi','ok'); } else $('#kgBk').value='Noto‘g‘ri zaxira'; }catch(x){ $('#kgBk').value='Noto‘g‘ri zaxira matni'; } }
+      else if(a==='savef') attDl('kengash_zaxira_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S),'application/json');
+      else if(a==='openf') $('#kgFile').click();
+      else if(a==='print'){ try{ window.print(); }catch(x){} }
+      else kgDownload(a);
+    });
+    root.addEventListener('input',function(e){ var t=e.target, s=kgSc();
+      if(t.id==='kgQ'){ kgSearch(t.value); return; }
+      if(t.getAttribute('data-kgk')){ var k=t.getAttribute('data-kgk'), x=s.d[k]||(s.d[k]={}); x.name=t.value; kgSave(); kgTotals(); if(t.parentNode&&t.parentNode.tagName==='TD') t.parentNode.className=x.name.trim()?'f':''; }
+      else if(t.getAttribute('data-kgv')){ var k2=t.getAttribute('data-kgv'), y=s.d[k2]||(s.d[k2]={}); y.votes=t.value; kgSave(); }
+      else if(t.getAttribute('data-kgen')){ var q=t.getAttribute('data-kgen').split('|'), ss=KG.S.schools[+q[0]]; if(!ss.e) ss.e={}; var ee=ss.e[+q[1]]||(ss.e[+q[1]]={}); ee[q[2]]=t.value; kgSave(); var c=$('#kgch'+q[0]); if(c) c.textContent=kgNElected(ss)+'/'+KG.S.dirs.length+' saylangan'; }
+      else if(t.getAttribute('data-kgren')!==null&&t.hasAttribute('data-kgren')){ KG.S.schools[+t.getAttribute('data-kgren')].n=t.value; kgSave(); }
+    });
+    root.addEventListener('change',function(e){ var t=e.target;
+      if(t.id==='kgSel'){ KG.S.cur=+t.value; kgSave(); kgRender(); }
+      else if(t.id==='kgCls'){ KG.cls=t.value; kgRender(); }
+      else if(t.id==='kgDlS') KG.dlS=+t.value; else if(t.id==='kgDlC') KG.dlC=t.value; else if(t.id==='kgTh') KG.th=t.value;
+      else if(t.id==='kgFile'){ var f=t.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ var o=kgNorm(JSON.parse(r.result)); if(o){ KG.S=o; KG.S.cur=0; kgSave(); KG.tab='t'; kgRender(); kgMsg('Fayldagi ma‘lumot yuklandi','ok'); } else kgMsg('Noto‘g‘ri fayl','err'); }catch(x){ kgMsg('Faylni o‘qib bo‘lmadi','err'); } }; r.readAsText(f); t.value=''; }
+    });
+    window.addEventListener('resize',function(){ if(KG.init&&KG.tab==='t'&&!$('#tab-kengash').classList.contains('hidden')){ var m=kgMobile(); if(m!==KG._m){ KG._m=m; kgRender(); } } });
+    KG._m=kgMobile();
+  }
+  try{ kgBind(); }catch(e){}
+  function egDraw(){ var P=egPages(false); $('#eg_stage').innerHTML=P.h.map(function(h){return '<div class="eg-w'+(P.land?' eg-wl':'')+'">'+h+'</div>'}).join(''); egFitZoom(); try{lset('m28_egyr',$('#eg_yr').value)}catch(e){} egSaveLater(); }
   function egRows(){ $('#eg_rows').innerHTML=EG.w.map(function(w,i){ var a='data-i="'+i+'"';
     return '<div class="eg-row"><select class="inp" data-k="r" '+a+'><option value="s"'+(w.r==='s'?' selected':'')+'>O‘quvchi</option><option value="t"'+(w.r==='t'?' selected':'')+'>O‘qituvchi</option></select>'+
       '<input class="inp" data-k="n" '+a+' list="eg_nl" autocomplete="off" placeholder="Ism familiya" value="'+esc(w.n)+'">'+
@@ -4393,12 +4613,13 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     if(isAttStaff() && t!=='att') t='att';
     if(isTLetter() && t!=='tletter') t='tletter';
     if(isNewsWriter() && t!=='news') t='news';
-    if(isHomeroom() && (t==='settings'||t==='tletter'||t==='tlog'||t==='audit'||t==='eng')) t='letter';
+    if(isHomeroom() && (t==='settings'||t==='tletter'||t==='tlog'||t==='audit'||t==='eng'||t==='kengash')) t='letter';
     if(t==='news' && !newsPostAllowed()) t='home';
     $$('nav.tabs [data-tab]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-tab')===t)});
-    ['home','letter','log','tletter','tlog','att','stats','news','audit','settings','eng'].forEach(function(n){$('#tab-'+n).classList.toggle('hidden',n!==t)});
+    ['home','letter','log','tletter','tlog','att','stats','news','audit','settings','eng','kengash'].forEach(function(n){$('#tab-'+n).classList.toggle('hidden',n!==t)});
     if(t==='letter'){ document.getElementById('f_wm').checked=!!slotWmOf(slots[cur]); renderSheet(); fit(); } else if(t==='tletter'){fillSigner();$('#t_wm').checked=!!tlWmOf(tl);renderTSheet();fit()} else if(t==='settings'){fillSettings();loadAdmins()} else if(t==='log') renderLog(); else if(t==='tlog') renderTLog(); else if(t==='stats') renderStats(); else if(t==='home') renderHome(); else if(t==='news') newsStart(); else if(t==='audit') loadAuditLog(); else if(t==='att') attRender();
     if(t==='eng') egInit();
+    if(t==='kengash') kgInit();
     window.scrollTo(0,0);
   }
   /* ---------- Statistika ---------- */
