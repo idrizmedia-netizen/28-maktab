@@ -17,6 +17,8 @@
 const crypto = require('crypto');
 const { db, adminAuth, isAdminEmail, normPhone, tgApi, ivKeyboard, PROJECT } = require('./_lib');
 const { t: tr, normLang } = require('./_i18n');
+const CERT = require('./_cert');
+const VOTE = require('./_vote');
 
 const WINDOW_MS = 10 * 60 * 1000, MAX_REQ = 40;
 
@@ -228,6 +230,76 @@ async function ivPublic(req, res, b, act) {
   out(res, 200, { ok: true, name: d.name || '', cls: d.cls || '', meet: d.meet || {}, seen: !!d.seenAt, at: d.seenAt || 0, rsvp: d.rsvp || '' });
 }
 
+
+/* ===== Sertifikat haqiqiyligi va kengash saylovi (api/_cert.js, api/_vote.js) =====
+ *   cert_issue  (admin) : { items:[{k,n,c,r,ttl,why,lbl,d}] } -> { items:[{i,t}] }   QR belgisi (HMAC) hosil qilinadi
+ *   cert_list   (admin) : -> { items:[...] }          cert_revoke (admin): { t, on }
+ *   cert_check  (ochiq) : { t } -> { found, revoked, doc }   (QR sahifasi: #/tekshirish/<belgi>)
+ *   kg_poll_*   (owner/full): saylov yaratish, ro'yxat (jami ovozlar), botga yuborish, yopish/ochish, o'chirish
+ * Vercel Hobby chegarasi (12 funksiya) tufayli alohida fayl ochilmadi. */
+async function authAdminOnly(req, res, roles) {
+  const m = /^Bearer (.+)$/.exec(String((req.headers && req.headers.authorization) || ''));
+  if (!m) { out(res, 401, { error: 'unauthenticated' }); return null; }
+  let fbAuth, dec;
+  try { fbAuth = adminAuth(); } catch (e) { console.error('Firebase Admin ishga tushmadi:', e && e.message); out(res, 500, { error: 'server-config' }); return null; }
+  try { dec = await fbAuth.verifyIdToken(m[1]); } catch (e) { out(res, 401, { error: 'invalid-token', detail: String((e && e.code) || '').slice(0, 60) }); return null; }
+  const email = String(dec.email || '').toLowerCase();
+  if (!dec.email_verified || !(await isAdminEmail(email))) { out(res, 403, { error: 'permission-denied' }); return null; }
+  let role = 'owner';
+  const as = await db().collection('admins').doc(email).get();
+  if (as.exists) role = as.data().role || 'full';
+  if (roles.indexOf(role) < 0) { out(res, 403, { error: 'role-denied' }); return null; }
+  return { email, role };
+}
+async function certAdmin(req, res, b, act) {
+  if (!ivSecret()) { out(res, 500, { error: 'secret' }); return; }
+  const who = await authAdminOnly(req, res, ['owner', 'full', 'homeroom']);
+  if (!who) return;
+  if ((act === 'cert_revoke' || act === 'cert_list') && who.role === 'homeroom') { out(res, 403, { error: 'role-denied' }); return; }
+  if (act === 'cert_issue') {
+    const items = await CERT.issue(db(), who.email, b.items);
+    if (!items.length) { out(res, 400, { error: 'items' }); return; }
+    out(res, 200, { ok: true, items });
+    return;
+  }
+  if (act === 'cert_list') { out(res, 200, { ok: true, items: await CERT.list(db(), 60) }); return; }
+  const r = await CERT.revoke(db(), who.email, b.t, b.on !== false);
+  if (r.ok) { try { await db().collection('audit_log').add({ action: 'cert_revoked', details: { t: String(b.t || ''), on: b.on !== false }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ } }
+  out(res, r.status, r);
+}
+async function certPublic(req, res, b) {
+  if (!ivSecret()) { out(res, 500, { error: 'secret' }); return; }
+  if (!(await ivRate(req))) { out(res, 429, { error: 'limit' }); return; }
+  const r = await CERT.check(db(), b.t);
+  out(res, r.status, r.ok ? { ok: true, found: r.found, revoked: r.revoked || false, doc: r.doc || null } : { error: r.error });
+}
+async function kgAdmin(req, res, b, act) {
+  const who = await authAdminOnly(req, res, ['owner', 'full']);
+  if (!who) return;
+  const d = db();
+  if (act === 'kg_poll_list') { out(res, 200, { ok: true, polls: await VOTE.listPolls(d) }); return; }
+  if (act === 'kg_poll_create') {
+    const r = await VOTE.createPoll(d, who.email, b);
+    if (r.ok) { try { await d.collection('audit_log').add({ action: 'kg_poll_created', details: { id: r.poll.id, title: r.poll.title }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ } }
+    out(res, r.status, r.ok ? { ok: true, poll: r.poll } : { error: r.error });
+    return;
+  }
+  const id = ivClip(b.id, 40).replace(/[^A-Za-z0-9_\-]/g, '');
+  if (!id) { out(res, 400, { error: 'id' }); return; }
+  if (act === 'kg_poll_send') {
+    const rs = await d.collection('adminonly').doc('roster').get();
+    const students = (rs.exists && rs.data() && rs.data().data && Array.isArray(rs.data().data.students)) ? rs.data().data.students : [];
+    const r = await VOTE.sendPoll({ db: d, tgApi, t: tr, normLang }, id, students, b.only === 'all' ? 'all' : 'unsent');
+    if (r.ok) { try { await d.collection('audit_log').add({ action: 'kg_poll_sent', details: { id, sent: r.sent, nolink: r.nolink, nophone: r.nophone }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ } }
+    out(res, r.status, r.ok ? r : { error: r.error });
+    return;
+  }
+  if (act === 'kg_poll_close') { const r = await VOTE.setStatus(d, id, b.open ? 'open' : 'closed'); out(res, r.status, r.ok ? { ok: true } : { error: r.error }); return; }
+  const r = await VOTE.removePoll(d, id);
+  try { await d.collection('audit_log').add({ action: 'kg_poll_deleted', details: { id }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ }
+  out(res, r.status, { ok: true });
+}
+
 /* ===== Tashxis: «Telegramda xabar berish» yoki taklifnoma 401 bersa, sababini ko'rsatadi. Hech qanday maxfiy qiymat qaytarilmaydi. =====
  * GET /api/seen?diag=1  yoki  POST { act: 'diag' } (+ ixtiyoriy Authorization: Bearer <ID token>) */
 const KEY_NAMES = ['FIREBASE_SERVICE_ACCOUNT_JSON', 'FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'FIREBASE_ADMIN_KEY', 'FIREBASE_ADMIN_CREDENTIALS', 'GOOGLE_SERVICE_ACCOUNT', 'GOOGLE_SERVICE_ACCOUNT_KEY', 'SERVICE_ACCOUNT', 'SERVICE_ACCOUNT_JSON', 'FIREBASE_KEY'];
@@ -266,6 +338,9 @@ module.exports = async (req, res) => {
     if (b.act === 'diag') { await diag(req, res); return; }
     if (['iv_issue', 'iv_status', 'iv_list', 'iv_delete', 'iv_send', 'iv_came'].indexOf(b.act) >= 0) { await ivAdmin(req, res, b, b.act); return; }
     if (b.act === 'iv_check' || b.act === 'iv_ack' || b.act === 'iv_rsvp') { await ivPublic(req, res, b, b.act); return; }
+    if (['cert_issue', 'cert_list', 'cert_revoke'].indexOf(b.act) >= 0) { await certAdmin(req, res, b, b.act); return; }
+    if (b.act === 'cert_check') { await certPublic(req, res, b); return; }
+    if (['kg_poll_create', 'kg_poll_list', 'kg_poll_send', 'kg_poll_close', 'kg_poll_delete'].indexOf(b.act) >= 0) { await kgAdmin(req, res, b, b.act); return; }
     const t = String(b.t || '').toLowerCase();
     const act = b.act === 'ack' ? 'ack' : (b.act === 'rsvp' ? 'rsvp' : 'check');
     const v = b.v === 'yes' ? 'yes' : (b.v === 'no' ? 'no' : '');

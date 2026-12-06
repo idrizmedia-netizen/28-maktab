@@ -12,6 +12,7 @@
 const L = require('./_lib');
 const { db, normPhone, tgApi } = L;
 const { t, normLang } = require('./_i18n');
+const VOTE = require('./_vote');
 
 /* Majburiy kanalga obuna. Kanal: Vercel'da REQUIRED_CHANNEL (@nom), bo'sh bo'lsa platformadagi «Telegram kanal nomi».
    Bot shu kanalda ADMIN bo'lishi shart. Kanal sozlanmagan bo'lsa yoki Telegram tekshirishga ruxsat bermasa, ota-ona bloklanmaydi. */
@@ -113,6 +114,17 @@ async function handleCallback(cq) {
     if (cq.message && cq.message.message_id) {
       await tgApi('editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: L.ivKeyboard(t, lang, parts[1], { rsvp, seen }) });
     }
+    return;
+  }
+  /* O'quvchilar kengashi saylovi: 'kv|<saylov>|<nomzod>|<kalit>' (api/_vote.js). Bir o'quvchi — bir ovoz. */
+  if (parts[0] === 'kv' && chatId) {
+    const r = await VOTE.castVote(db(), { pollId: parts[1], idx: parts[2], vk: parts[3], chatId });
+    if (r.status === 'ok') {
+      await answer(t(chatLang, 'kv_done'));
+      if (cq.message && cq.message.message_id) {
+        await tgApi('editMessageText', { chat_id: chatId, message_id: cq.message.message_id, parse_mode: 'HTML', text: t(chatLang, 'kv_after', { who: String(r.who).replace(/&/g, '&amp;').replace(/</g, '&lt;'), cand: String(r.cand.n).replace(/&/g, '&amp;').replace(/</g, '&lt;') }) });
+      }
+    } else await answer(t(chatLang, r.status === 'already' ? 'kv_already' : r.status === 'closed' ? 'kv_closed' : 'kv_denied'), true);
     return;
   }
   if (parts[0] !== 'ack' || !chatId) { await answer(); return; }

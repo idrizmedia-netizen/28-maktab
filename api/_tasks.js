@@ -83,6 +83,8 @@ async function getSettings(ctx) {
     bk: { on: !(a.bk && a.bk.on === false) },
     abs: { on: !!(a.abs && a.abs.on), late: !!(a.abs && a.abs.late) },
     eng: { on: !(a.eng && a.eng.on === false) },
+    wkp: { on: !!(a.wkp && a.wkp.on) },
+    wkt: { on: !!(a.wkt && a.wkt.on) },
   };
 }
 async function linkFor(ctx, phone) {
@@ -361,10 +363,142 @@ async function taskInvites(ctx, opts) {
   return res;
 }
 
+
+/* ---------- 10) haftalik davomat: ota-onaga (yakshanba) va sinf rahbariga (dushanba) ---------- */
+/* Oxirgi 7 kun (endOffset: 0 = bugun bilan tugaydi, -1 = kecha bilan tugaydi), eski sanadan yangisiga */
+function weekDays(ctx, endOffset) {
+  const out = [];
+  for (let i = 6; i >= 0; i--) out.push(tz(ctx.now + ((endOffset || 0) - i) * DAY).ymd);
+  return out;
+}
+/* Har bir o'quvchi uchun hafta davomidagi dars kunlari, kelgan / kelmagan / kechikkan kunlar (ta'til va dam olish kunlari hisobga olinmaydi) */
+async function weekAttendance(ctx, days) {
+  const students = await readItems(ctx, 'm28_attst');
+  const byCls = {};
+  students.forEach((s) => { if (s && s.id && s.cls && s.cls !== "O'qituvchilar") (byCls[normClass(s.cls)] = byCls[normClass(s.cls)] || []).push(s); });
+  const brks = await loadBreaks(ctx);
+  const today = tz(ctx.now).ymd;
+  const per = {};
+  const months = days.map((d) => d.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i);
+  for (const m of months) {
+    const docs = await ctx.listAtt(ctx, 'm28_att_' + m + '_');
+    for (const dd of docs) {
+      const rec = dd.data || {};
+      if (rec.kind !== 'att') continue;
+      const list = byCls[normClass(rec.cls)] || [];
+      for (const ymd of days) {
+        if (ymd.slice(0, 7) !== m || ymd > today) continue;
+        const dayNum = +ymd.slice(8, 10);
+        if (isOffDay(rec, dayNum, new Date(ymd + 'T00:00:00Z').getUTCDay(), inBreak(brks, ymd))) continue;
+        for (const st of list) {
+          const p = per[st.id] || (per[st.id] = { id: st.id, name: st.name, cls: st.cls, school: 0, came: 0, abs: 0, late: 0, items: [] });
+          p.school++;
+          const code = rec.a && rec.a[st.id] && rec.a[st.id][dayNum];
+          if (!code) { p.came++; continue; }
+          if (code === 'Kch') { p.came++; p.late++; continue; }
+          p.abs++; p.items.push({ ymd, code });
+        }
+      }
+    }
+  }
+  return per;
+}
+async function taskWeeklyParents(ctx, opts) {
+  opts = opts || {};
+  const S = await getSettings(ctx);
+  const res = { task: 'weeklyParents', on: S.wkp.on, sent: 0, wouldSend: 0, noPhone: 0, noLink: 0, muted: 0, already: 0, errors: 0 };
+  if (!S.wkp.on && !opts.force) { res.skipped = 'off'; return res; }
+  if (!opts.force && tz(ctx.now).dow !== 0) { res.skipped = 'yakshanba emas'; return res; }
+  const days = weekDays(ctx, 0), last = days[6];
+  const per = await weekAttendance(ctx, days);
+  const roster = await readRoster(ctx);
+  for (const sid of Object.keys(per)) {
+    const p = per[sid];
+    if (!p.school) continue;
+    const sref = ctx.db().collection('weekly_sent').doc(last + '_' + sid);
+    if ((await sref.get()).exists) { res.already++; continue; }
+    const phone = rosterPhone(roster, p.name, p.cls);
+    if (!phone) { res.noPhone++; continue; }
+    const link = await linkFor(ctx, phone);
+    if (!link) { res.noLink++; continue; }
+    if (link.muteAbsence) { res.muted++; continue; }
+    if (opts.dry) { res.wouldSend++; continue; }
+    try {
+      const lang = normLang(link.lang);
+      const who = t(lang, 'child') + ' <b>' + h(p.name) + '</b>' + (p.cls ? ' (' + t(lang, 'cls_sfx', { c: h(p.cls) }) + ')' : '');
+      let text = t(lang, 'wk_head', { who, from: dmy(days[0]), to: dmy(last) }) + '\n\n' + t(lang, 'wk_days', { n: p.school, came: p.came, abs: p.abs });
+      if (p.late) text += '\n' + t(lang, 'wk_late', { n: p.late });
+      text += '\n\n' + (p.abs ? p.items.map((x) => t(lang, 'wk_item', { date: dmy(x.ymd).slice(0, 5), code: t(lang, 'code_' + x.code) })).join('\n') : t(lang, 'wk_all'));
+      text += '\n\n' + t(lang, 'wk_foot');
+      const ok = await sendMsg(ctx, link.chatId, text);
+      await sref.set({ phone, at: ctx.now, name: p.name, cls: p.cls || '', abs: p.abs, ok });
+      if (ok) res.sent++; else res.errors++;
+    } catch (err) { res.errors++; res.lastError = String((err && err.message) || err).slice(0, 160); }
+  }
+  return res;
+}
+/* Sinf rahbariga: kelmaganlar, ko'rilmagan xatlar, keladigan yig'ilish javoblari (admins/<email> da phone va classes bo'lishi kerak) */
+async function taskWeeklyTeachers(ctx, opts) {
+  opts = opts || {};
+  const S = await getSettings(ctx);
+  const res = { task: 'weeklyTeachers', on: S.wkt.on, teachers: 0, sent: 0, wouldSend: 0, noPhone: 0, noLink: 0, already: 0, errors: 0 };
+  if (!S.wkt.on && !opts.force) { res.skipped = 'off'; return res; }
+  const T = tz(ctx.now);
+  if (!opts.force && T.dow !== 1) { res.skipped = 'dushanba emas'; return res; }
+  const days = weekDays(ctx, -1), last = days[6];
+  const admins = [];
+  (await ctx.db().collection('admins').get()).forEach((d) => { const x = d.data(); if (x && x.role === 'homeroom' && Array.isArray(x.classes) && x.classes.length) admins.push({ email: d.id, phone: x.phone, classes: x.classes.map(normClass) }); });
+  if (!admins.length) return res;
+  const per = await weekAttendance(ctx, days);
+  const log = await readItems(ctx, 'm28_log');
+  const seenData = await loadSeenData(ctx);
+  const meets = [];
+  (await ctx.db().collection('invite_meets').get()).forEach((d) => { const x = d.data(); if (x && x.date && x.date >= T.ymd) meets.push(x); });
+  meets.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const codeName = { Sz: 'sababsiz', Kas: 'kasal', Sb: 'sababli', Tad: 'tadbir' };
+  for (const a of admins) {
+    res.teachers++;
+    const phone = phoneOf(a.phone);
+    if (!phone) { res.noPhone++; continue; }
+    const link = await linkFor(ctx, phone);
+    if (!link) { res.noLink++; continue; }
+    const sref = ctx.db().collection('weekly_sent').doc('t_' + last + '_' + a.email);
+    if ((await sref.get()).exists) { res.already++; continue; }
+    if (opts.dry) { res.wouldSend++; continue; }
+    try {
+      let text = '📋 <b>Haftalik xulosa</b>\n' + dmy(days[0]) + ' – ' + dmy(last);
+      for (const cls of a.classes) {
+        text += '\n\n🏫 <b>' + h(cls) + '</b>';
+        const miss = Object.keys(per).map((k) => per[k]).filter((p) => normClass(p.cls) === cls && p.abs > 0).sort((x, y) => y.abs - x.abs);
+        text += '\n\n<b>Kelmaganlar</b>: ' + (miss.length ? miss.length + ' ta' : 'yo\'q ✅');
+        miss.slice(0, 10).forEach((p) => {
+          const cnt = {}; p.items.forEach((x) => { cnt[x.code] = (cnt[x.code] || 0) + 1; });
+          text += '\n• ' + h(p.name) + ' — ' + p.abs + ' kun (' + Object.keys(cnt).map((c) => (codeName[c] || c) + ' ' + cnt[c]).join(', ') + ')';
+        });
+        if (miss.length > 10) text += '\n… yana ' + (miss.length - 10) + ' ta';
+        const unseen = log.filter((e) => e && e.name && normClass(e.cls) === cls && (e.kind || '') !== 'praise' && (ctx.now - (e.at || Date.parse(e.date) || 0)) / DAY <= 45 && !isSeen(seenData, e));
+        text += '\n\n<b>Ota-ona ko\'rmagan xatlar</b>: ' + (unseen.length ? unseen.length + ' ta' : 'yo\'q ✅');
+        unseen.slice(0, 8).forEach((e) => { text += '\n• ' + h(e.name) + ' (' + dmy(e.date) + ')'; });
+        if (unseen.length > 8) text += '\n… yana ' + (unseen.length - 8) + ' ta';
+        for (const m of meets.filter((x) => normClass(x.cls) === cls).slice(0, 3)) {
+          let yes = 0, no = 0, none = 0, total = 0;
+          (await ctx.db().collection('invite_tok').where('mid', '==', m.mid).limit(400).get()).forEach((d) => { const y = d.data(); total++; if (y.rsvp === 'yes') yes++; else if (y.rsvp === 'no') no++; else none++; });
+          const mt = m.meet || {};
+          text += '\n\n<b>Yig\'ilish</b>: ' + dmy(m.date) + (mt.time ? ', ' + h(mt.time) : '') + (mt.title ? ' — ' + h(mt.title) : '') + '\n🙋 keladi: ' + yes + ' · 🙅 kelmaydi: ' + no + ' · javobsiz: ' + none + ' (jami ' + total + ')';
+        }
+      }
+      const ok = await sendMsg(ctx, link.chatId, text);
+      await sref.set({ at: ctx.now, email: a.email, ok });
+      if (ok) res.sent++; else res.errors++;
+    } catch (err) { res.errors++; res.lastError = String((err && err.message) || err).slice(0, 160); }
+  }
+  return res;
+}
+
 async function runDaily(ctx, opts) {
   opts = opts || {};
   const results = [];
-  const list = [['news', taskNews], ['absence', taskAbsence], ['reminders', taskReminders], ['invites', taskInvites], ['backup', taskBackup], ['quarter', taskQuarter]];
+  const list = [['news', taskNews], ['absence', taskAbsence], ['reminders', taskReminders], ['invites', taskInvites], ['weeklyParents', taskWeeklyParents], ['weeklyTeachers', taskWeeklyTeachers], ['backup', taskBackup], ['quarter', taskQuarter]];
   for (const [name, fn] of list) {
     try { results.push(await fn(ctx, opts)); } catch (e) { console.error('vazifa xato (' + name + '):', e); results.push({ task: name, error: String((e && e.message) || e).slice(0, 200) }); }
   }
@@ -372,4 +506,4 @@ async function runDaily(ctx, opts) {
   return results;
 }
 
-module.exports = { loadSeenData, isSeen, loadBreaks, inBreak, isOffDay, makeCtx, runDaily, taskNews, taskAbsence, taskReminders, taskInvites, taskBackup, taskQuarter, tz, dmy, hash36, normClass, b64u, getSettings };
+module.exports = { loadSeenData, isSeen, loadBreaks, inBreak, isOffDay, makeCtx, runDaily, taskNews, taskAbsence, taskReminders, taskInvites, taskWeeklyParents, taskWeeklyTeachers, weekDays, weekAttendance, taskBackup, taskQuarter, tz, dmy, hash36, normClass, b64u, getSettings };
