@@ -108,3 +108,15 @@ Rollar: `owner` (asosiy admin), `full`, `viewer`, `homeroom` (sinf rahbari), `at
 ## Ijtimoiy tarmoqlarda ko'rinish
 
 Havola ulashilganda chiqadigan rasm: `og-default.png` (1200×630). Yangilikda rasm bo'lsa, o'sha rasm ishlatiladi.
+
+
+## Yangi imkoniyatlar (haqiqiylik QR, ommaviy sertifikat, kengash, haftalik xabarlar, testlar)
+
+- **Haqiqiylik QR kodi**: studiyada «Sertifikat» va «Eng yaxshilar» hujjatlariga QR qo'shiladi (`🔒 Haqiqiylik QR kodi`). Chop etish/PDF dan oldin server (`api/seen.js` → `cert_issue`, mantiq `api/_cert.js`) HMAC belgi beradi va `cert_tok` ga yozadi. QR `#/tekshirish/<belgi>` ga olib boradi, sahifa «Bu hujjat 28-maktab tomonidan berilgan» (yoki «topilmadi» / «bekor qilingan») deb ko'rsatadi. «📋 Berilgan hujjatlar» orqali hujjatni bekor qilish mumkin. Belgi `PARENT_SECRET` (yoki bot tokeni) bilan hosil bo'ladi: uni o'zgartirsangiz, eski QR kodlar topilmaydi.
+- **Ommaviy sertifikat**: Sertifikat rejimida sinfni tanlab «🎓 hamma o'quvchiga sertifikat (PDF)» bosiladi (40 tadan oshsa bir nechta fayl).
+- **Kengash natijalari saytda**: Kengash → Saylanganlar: surat qo'shish va «🌐 Saytda e'lon qilish» (`publicinfo/kengash`, sahifa `#/kengash`). Ism va surat ochiq bo'ladi, roziligini oling.
+- **Kengash a'zosi sertifikati**: Saylanganlar → «🎓 Sertifikatlarni PDF qilish».
+- **Onlayn ovoz berish** (`api/_vote.js`): Kengash → «🗳 Ovoz berish». Bulletenlar o'quvchining bazadagi raqamiga ulangan Telegramga boradi, bir o'quvchi — bir ovoz. Ovoz beruvchini bot ota-onaning raqami orqali taniydi.
+- **Haftalik xabarlar** (`api/_tasks.js`): ota-onaga yakshanba, sinf rahbariga dushanba 10:00. Sozlamalar → Avtomatik xabarlar. Sinf rahbarining telefon raqami «Adminlar» bo'limida kiritiladi (`admins/<email>.phone`).
+- **Bosh sahifa**: «Yaqin yig'ilishlar» kartasi qo'shildi.
+- **Testlar**: `npm install` so'ng `npm test` (Node 18+). Firestore va Telegram soxta, internet kerak emas. Fayllar: `tests/`.

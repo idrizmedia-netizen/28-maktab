@@ -313,6 +313,15 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
 @media (max-width:1200px){nav.m{order:3;width:100%;overflow-x:auto;margin:0 0 6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.m::-webkit-scrollbar{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+/* o'quvchilar kengashi va hujjat tekshiruvi */
+.kg-dir{display:inline-block;background:#E9EFFA;color:var(--navy);font:800 12.5px var(--body);padding:4px 11px;border-radius:99px;margin:12px 2px 0}
+.kg-card{cursor:default}.kg-card .tm-ph{font-size:56px}
+.vf-box{max-width:640px;margin:10px auto 40px;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:30px 26px;text-align:center;box-shadow:0 10px 28px rgba(15,61,122,.10)}
+.vf-box .big{font-size:54px;line-height:1}.vf-box h2{font:800 clamp(20px,4vw,26px)/1.25 var(--head);margin:12px 0 6px;color:var(--ink)}
+.vf-ok{border-color:#1E7A4F}.vf-ok h2{color:#1E7A4F}.vf-bad{border-color:#B3261E}.vf-bad h2{color:#B3261E}
+.vf-doc{margin:20px 0 6px;text-align:left;border-top:1px solid var(--line)}.vf-doc div{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.vf-doc span{color:var(--muted);font-weight:600}.vf-doc b{text-align:right;color:var(--ink)}
 /* jamoa: katta ramkali kartalar */
 .tm-chips{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
 .tm-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 14px var(--body);padding:11px 20px;border-radius:99px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
@@ -409,7 +418,7 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
 
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#/" aria-label="28-maktab, bosh sahifa"><svg class="emb" width="42" height="42" role="img" aria-label="28-maktab emblemasi"><use href="#emb"/></svg><span><b>28-MAKTAB</b><small>TARBIYA · BILIM · KELAJAK</small></span></a>
-  <nav class="m" aria-label="Asosiy menyu"><a href="#/" data-r="home">Bosh</a><div class="dd"><a href="#/maktab" data-r="about">Maktab haqida</a><div class="ddm"><a href="#/maktab">Maktab haqida</a><a href="#/direktor">Direktorga murojaat</a><a href="#/qadriyatlar">Jamoa qadriyatlari</a><a href="#/jamoa">Rahbariyat va xodimlar</a><a href="#/vakansiya">Bo‘sh ish o‘rinlari</a></div></div><a href="#/qabul" data-r="adm">Qabul</a><a href="#/talim" data-r="edu">Ta’lim</a><div class="dd"><a href="#/yangiliklar" data-r="news">Yangiliklar</a><div class="ddm"><a href="#/yangiliklar">Yangiliklar</a><a href="#/tadbirlar">Tadbirlar</a><a href="#/yutuqlar">Yutuqlar</a></div></div><a href="#/jadval" data-r="schedule">Jadval</a><a href="#/galereya" data-r="gallery">Galereya</a><a href="#/aloqa" data-r="contact">Aloqa</a><a class="staff" data-staff hidden href="/platforma">Platforma →</a></nav>
+  <nav class="m" aria-label="Asosiy menyu"><a href="#/" data-r="home">Bosh</a><div class="dd"><a href="#/maktab" data-r="about">Maktab haqida</a><div class="ddm"><a href="#/maktab">Maktab haqida</a><a href="#/direktor">Direktorga murojaat</a><a href="#/qadriyatlar">Jamoa qadriyatlari</a><a href="#/jamoa">Rahbariyat va xodimlar</a><a href="#/kengash">O‘quvchilar kengashi</a><a href="#/vakansiya">Bo‘sh ish o‘rinlari</a></div></div><a href="#/qabul" data-r="adm">Qabul</a><a href="#/talim" data-r="edu">Ta’lim</a><div class="dd"><a href="#/yangiliklar" data-r="news">Yangiliklar</a><div class="ddm"><a href="#/yangiliklar">Yangiliklar</a><a href="#/tadbirlar">Tadbirlar</a><a href="#/yutuqlar">Yutuqlar</a></div></div><a href="#/jadval" data-r="schedule">Jadval</a><a href="#/galereya" data-r="gallery">Galereya</a><a href="#/aloqa" data-r="contact">Aloqa</a><a class="staff" data-staff hidden href="/platforma">Platforma →</a></nav>
 </div></header>
 
 <main id="app" tabindex="-1"></main>
@@ -550,7 +559,7 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
       try{
         if(!window.firebase||!firebase.firestore) throw new Error('offline');
         if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        firebase.firestore().collection('publicinfo').doc(name).get().then(function(d){ var o=d.exists?d.data():{}; SEC[name]=(name==='bellsets'||name==='lessons')?o:(Array.isArray(o.items)?o.items:[]); res() }).catch(function(){ SEC[name]=false; res() });
+        firebase.firestore().collection('publicinfo').doc(name).get().then(function(d){ var o=d.exists?d.data():{}; SEC[name]=(name==='bellsets'||name==='lessons'||name==='kengash')?o:(Array.isArray(o.items)?o.items:[]); res() }).catch(function(){ SEC[name]=false; res() });
       }catch(e){ SEC[name]=false; res() }
     });
   }
@@ -573,6 +582,36 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     var chips='<div class="tm-chips" role="group" aria-label="Bo‘lim">'+[['all','Barchasi',it.length]].concat(TMG.map(function(g){return [g[0],g[1],cnt[g[0]]]})).filter(function(c){return c[0]==='all'||c[2]>0}).map(function(c){ return '<button type="button" class="tm-chip" data-tmf="'+c[0]+'" aria-pressed="'+(TMF===c[0])+'">'+c[1]+'</button>' }).join('')+'</div>';
     var secs=TMG.filter(function(g){ return (TMF==='all'||TMF===g[0])&&cnt[g[0]]>0 }).map(function(g){ return '<div class="tm-sec"><h3>'+g[1]+'</h3><div class="tm-grid">'+it.map(function(x,i){ return tmGroup(x)===g[0]?tmCard(x,i):'' }).join('')+'</div></div>' }).join('');
     return pageWrap(T,SUB,chips+secs);
+  }
+
+  /* ====== O'quvchilar kengashi (platforma: Kengash -> Saylanganlar -> «Saytda e'lon qilish», publicinfo/kengash) ====== */
+  function kengashPage(){
+    var T='O‘quvchilar kengashi', st=secState(['kengash']); if(st==='load') return pageWrap(T,'',SK); if(st==='err') return '<div class="wrap">'+errBox()+'</div>';
+    var o=SEC.kengash||{}, it=(o.published&&Array.isArray(o.items))?o.items.filter(function(x){return x&&x.n}):[];
+    if(!it.length) return pageWrap(T,'',empty('Ma’lumot tez orada qo‘shiladi','Saylangan o‘quvchilar hozircha e’lon qilinmagan.'));
+    var sub=esc(o.school||'28-maktab')+(o.year?' · '+esc(o.year)+' o‘quv yili':'')+'. Maktab o‘quvchilari saylagan, jamoamiz yuzi bo‘lgan faol o‘quvchilar.';
+    return pageWrap(T,sub,'<div class="tm-grid">'+it.map(function(x){ var im=okImg(x.ph);
+      return '<div class="tm-card kg-card"><div class="tm-ph">'+(im?'<img src="'+im+'" alt="'+esc(x.n)+'" loading="lazy">':esc(String(x.n).trim().charAt(0).toUpperCase()))+'</div><b>'+esc(x.n)+'</b><span>'+(x.c?esc(x.c)+(/sinf/i.test(x.c)?'':'-sinf'):'')+'</span><i class="kg-dir">'+esc((x.ic||'')+' '+(x.dir||''))+'</i></div>'; }).join('')+'</div>');
+  }
+  /* ====== Hujjat haqiqiyligini tekshirish: sertifikat/yorliqdagi QR -> #/tekshirish/<belgi> ====== */
+  var VF={t:'',st:'',doc:null};
+  function verifyPage(t){
+    t=String(t||'').toLowerCase().replace(/[^a-f0-9]/g,'');
+    var box=function(cls,ic,h,body){ return '<div class="wrap"><section class="blk"><div class="vf-box '+cls+'"><div class="big" aria-hidden="true">'+ic+'</div><h2>'+h+'</h2>'+body+'<p style="margin-top:18px"><a class="btn out" href="#/">← Bosh sahifaga</a></p></div></section></div>'; };
+    if(!/^[a-f0-9]{12}$/.test(t)) return box('vf-bad','❌','Noto‘g‘ri havola','<p>QR kod to‘liq skanerlanmagan bo‘lishi mumkin. Qaytadan urinib ko‘ring.</p>');
+    if(VF.t!==t){ VF={t:t,st:'load',doc:null};
+      fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'cert_check',t:t})})
+        .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {s:r.status,j:j}; }); })
+        .then(function(x){ if(VF.t!==t) return; if(x.s===200&&x.j.ok){ VF.st=!x.j.found?'none':(x.j.revoked?'revoked':'ok'); VF.doc=x.j.doc; } else VF.st=x.s===429?'limit':'err'; if((location.hash.replace(/^#\/?/,'').split('/')[0])==='tekshirish') route(); })
+        .catch(function(){ if(VF.t===t){ VF.st='err'; route(); } }); }
+    if(VF.st==='load') return box('','⏳','Tekshirilmoqda…','<p>Bir lahza kuting.</p>');
+    if(VF.st==='none') return box('vf-bad','❌','Hujjat topilmadi','<p>Bu hujjat 28-maktab bazasida yo‘q. U <b>soxta bo‘lishi mumkin</b>. Aniqlik kiritish uchun maktabga murojaat qiling.</p>');
+    if(VF.st==='limit') return box('','⏳','Juda ko‘p so‘rov','<p>Birozdan keyin qayta urinib ko‘ring.</p>');
+    if(VF.st==='err') return box('','⚠️','Tekshirib bo‘lmadi','<p>Internet aloqasini tekshirib, qayta urinib ko‘ring.</p>');
+    var d=VF.doc||{}, row=function(l,v){ return v?'<div><span>'+l+'</span><b>'+esc(v)+'</b></div>':''; };
+    var rows='<div class="vf-doc">'+row('Hujjat',d.ttl)+row(d.r==='t'?'O‘qituvchi':'O‘quvchi',d.n)+row(d.r==='t'?'Fan':'Sinf',d.c)+row('Davr',d.lbl)+row('Sabab',d.why)+row('Berilgan sana',d.d)+'</div>';
+    if(VF.st==='revoked') return box('vf-bad','⛔','Bu hujjat bekor qilingan','<p>28-maktab bu hujjatni haqiqiy emas deb belgilagan.</p>'+rows);
+    return box('vf-ok','✅','Bu hujjat 28-maktab tomonidan berilgan','<p>Hujjat maktab bazasida mavjud va haqiqiy.</p>'+rows);
   }
   function tmOpen(i){ var it=tmList()[i]; if(!it) return; tmClose(); var d=document.createElement('div'); d.className='tm-bg'; d.id='tmBg'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',it.name);
     d.innerHTML='<div class="tm-md"><button type="button" class="tm-x" data-tmx aria-label="Yopish">✕</button>'+tmPh(it)+'<div class="tx"><h3>'+esc(it.name)+'</h3><div class="rl">'+esc(it.role||'')+'</div><p>'+esc(it.bio||'Batafsil ma’lumot tez orada qo‘shiladi.')+'</p></div></div>'; document.body.appendChild(d); document.body.style.overflow='hidden'; var x=d.querySelector('.tm-x'); if(x) x.focus(); }
@@ -996,15 +1035,15 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     if(r==='yangilik'&&p[1]){ location.replace('/yangilik/'+encodeURIComponent(decodeURIComponent(p[1]))); return }
     document.title='28-maktab · Tarbiya, bilim, kelajak';
     if(r!=='kabinet'&&KB.step!=='phone') kbReset(false);
-    var key={yangiliklar:'news',tadbirlar:'news',yutuqlar:'news',jamoa:'about',maktab:'about',direktor:'about',qadriyatlar:'about',vakansiya:'about',qabul:'adm',talim:'edu',jadval:'schedule',galereya:'gallery',aloqa:'contact'}[r]||(r==='xodim'?'':'home');
+    var key={yangiliklar:'news',tadbirlar:'news',yutuqlar:'news',jamoa:'about',kengash:'about',maktab:'about',direktor:'about',qadriyatlar:'about',vakansiya:'about',qabul:'adm',talim:'edu',jadval:'schedule',galereya:'gallery',aloqa:'contact'}[r]||(r==='xodim'?'':'home');
     Array.prototype.forEach.call(document.querySelectorAll('nav.m a[data-r]'),function(a){ if(a.dataset.r===key) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
-    var SD={jamoa:['team'],maktab:['pages'],direktor:['pages','team'],qadriyatlar:['pages'],vakansiya:['pages'],qabul:['pages'],talim:['pages'],yutuqlar:['achievements'],tadbirlar:['events'],jadval:['bellsets','lessons','bells','timetables','breaks','subs']};
+    var SD={kengash:['kengash'],jamoa:['team'],maktab:['pages'],direktor:['pages','team'],qadriyatlar:['pages'],vakansiya:['pages'],qabul:['pages'],talim:['pages'],yutuqlar:['achievements'],tadbirlar:['events'],jadval:['bellsets','lessons','bells','timetables','breaks','subs']};
     function draw(){
-      var html= r==='kabinet'?kabinet(): r==='shartlar'?legal('Foydalanish shartlari',SCHOOL.terms||DEF_TERMS): r==='maxfiylik'?legal('Maxfiylik siyosati',SCHOOL.privacy||DEF_PRIV): r==='xodim'?staffPage(): r==='yangiliklar'?list(): r==='tadbirlar'?events(): r==='maktab'?infoPage('about'): r==='direktor'?infoPage('director'): r==='qadriyatlar'?infoPage('values'): r==='vakansiya'?infoPage('jobs'): r==='qabul'?infoPage('adm'): r==='talim'?infoPage('edu'): r==='jamoa'?team(): r==='yutuqlar'?achievements(): r==='jadval'?schedule(): r==='galereya'?gallery(): r==='aloqa'?contact(): home();
+      var html= r==='kabinet'?kabinet(): r==='shartlar'?legal('Foydalanish shartlari',SCHOOL.terms||DEF_TERMS): r==='maxfiylik'?legal('Maxfiylik siyosati',SCHOOL.privacy||DEF_PRIV): r==='xodim'?staffPage(): r==='yangiliklar'?list(): r==='tadbirlar'?events(): r==='maktab'?infoPage('about'): r==='direktor'?infoPage('director'): r==='qadriyatlar'?infoPage('values'): r==='vakansiya'?infoPage('jobs'): r==='qabul'?infoPage('adm'): r==='talim'?infoPage('edu'): r==='jamoa'?team(): r==='kengash'?kengashPage(): r==='tekshirish'?verifyPage(p[1]): r==='yutuqlar'?achievements(): r==='jadval'?schedule(): r==='galereya'?gallery(): r==='aloqa'?contact(): home();
       app.innerHTML='<div class="view">'+newsTabs(r)+html+'</div>'; renderFooter(); applyStaff(); applyInstall(); if(r==='kabinet'){ var fi=document.getElementById(KB.step==='code'?'kbCode':'kbPhone'); if(fi&&!KB.busy) fi.focus(); kbTick() }
     }
     draw();
-    var tasks=[]; if(r==='home'){ tasks.push(secLoad('team')); tasks.push(secLoad('pages')); ['bellsets','lessons','breaks','subs'].forEach(function(n){ tasks.push(secLoad(n)) }); } if(SD[r]) SD[r].forEach(function(n){tasks.push(secLoad(n))}); else if(r!=='aloqa'&&r!=='xodim'&&r!=='shartlar'&&r!=='maxfiylik'&&r!=='kabinet'&&news===null) tasks.push(load());
+    var tasks=[]; if(r==='home'){ tasks.push(secLoad('team')); tasks.push(secLoad('pages')); ['bellsets','lessons','breaks','subs'].forEach(function(n){ tasks.push(secLoad(n)) }); } if(SD[r]) SD[r].forEach(function(n){tasks.push(secLoad(n))}); else if(r!=='aloqa'&&r!=='tekshirish'&&r!=='xodim'&&r!=='shartlar'&&r!=='maxfiylik'&&r!=='kabinet'&&news===null) tasks.push(load());
     if(r==='tadbirlar'&&news===null) tasks.push(load());
     if(tasks.length) Promise.all(tasks).then(function(){ var again=location.hash.replace(/^#\/?/,'').split('/')[0]||'home'; if(again===r) draw(); });
   }

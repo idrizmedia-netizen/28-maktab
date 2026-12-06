@@ -1116,7 +1116,7 @@ table.les-t .tr{display:flex;gap:4px}table.les-t .tr .inp{min-width:0;flex:1}tab
 .egp .lt{text-align:left;width:100%;font-size:19px;line-height:1.7}.egp .lh{text-align:left;width:100%;font-weight:700;font-size:23px;margin:6px 0 14px}
 .egp .sec{width:100%;text-align:left;margin-top:14px}.egp .sec h3{margin:0 0 8px;font-size:22px;color:#8A6414;border-bottom:3px solid #F2B632;padding-bottom:4px}
 .egp .cols{display:flex;gap:30px}.egp .cols>div{flex:1}.egp .li{padding:3px 0}
-.egp .qr{position:absolute;right:26px;bottom:22px;width:84px;text-align:center;font-size:10px;color:#8A6414;line-height:1.2}.egp .qr svg{width:84px;height:84px;display:block;margin-bottom:2px}.egp .hm{font-size:24px;line-height:1.55;margin:6px 0}
+.egp .qr{position:absolute;right:26px;bottom:22px;width:84px;text-align:center;font-size:10px;color:#8A6414;line-height:1.2}.egp .qr svg{width:84px;height:84px;display:block;margin-bottom:2px}.egp .hm{font-size:24px;line-height:1.55;margin:6px 0}.egp{position:relative}.egp .vq{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:92px;text-align:center;font-size:8.5px;color:#8A6414;line-height:1.15;background:#fff;padding:3px 4px 2px;border-radius:5px}.egp .vq svg{width:78px;height:78px;display:block;margin:0 auto 1px}.egp .vq.ph{height:92px;border:1.5px dashed #8A6414;display:grid;place-items:center;opacity:.6;font-size:16px}.egp:not(.egl) .vq{left:auto;right:26px;transform:none;bottom:22px}.egp.cz1 .vq{left:auto;right:40px;transform:none}
 .egp .dt{display:inline-block;background:#F2B632;color:#143A7B;font-weight:800;font-size:26px;padding:8px 26px;border-radius:30px;margin:16px 0}
 .egs{background:#fff!important;padding:18px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:10px}
 .egs .ivc{position:relative;border:2px solid #F2B632;border-radius:12px;overflow:hidden;background:#fff;color:#143A7B;min-height:0}
@@ -1611,7 +1611,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
           </div>
           <label class="fl" for="eg_bulk" style="margin-top:8px">Ro'yxatdan ko'plab qo'shish (har qatorda: Ism familiya, sinf)</label>
           <textarea class="inp" id="eg_bulk" rows="3"></textarea>
-          <div class="eg-btns" style="margin-top:8px"><button type="button" class="btn line sm" id="eg_bulkb">＋ Ro'yxatni qo'shish</button><select class="inp" id="eg_bcls" style="width:auto"></select><button type="button" class="btn line sm" id="eg_bclsb">＋ Butun sinfni qo'shish</button></div>
+          <div class="eg-btns" style="margin-top:8px"><button type="button" class="btn line sm" id="eg_bulkb">＋ Ro'yxatni qo'shish</button><select class="inp" id="eg_bcls" style="width:auto"></select><button type="button" class="btn line sm" id="eg_bclsb">＋ Butun sinfni qo'shish</button><button type="button" class="btn sm" id="eg_bulkcert">🎓 Tanlangan sinf: hamma o'quvchiga sertifikat (PDF)</button></div><p class="hint">Sinfni tanlab oxirgi tugmani bossangiz, sinfdagi har bir o'quvchiga ismi yozilgan alohida sertifikat (hujjat nomi, sabab, davr va dizayn yuqoridagidek) bitta PDF qilib tayyorlanadi. 40 tadan oshsa, bir nechta fayl bo'ladi.</p>
         </div>
         <div class="eg-g" data-for="inv">
           <div class="eg-form">
@@ -1639,6 +1639,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
           <div id="eg_ilist" class="eg-ivp"></div>
           <p class="hint" id="eg_ihint">QR kodni skanerlasa: maktab nomi, sana va vaqt, yig'ilish vaqtlari, manzil, telefon va xarita havolasi chiqadi.</p>
         </div>
+        <div class="eg-g" data-for="win cert"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eg_vq" checked> 🔒 Haqiqiylik QR kodi: skanerlansa «bu hujjat 28-maktab tomonidan berilgan» sahifasi ochiladi (soxtalashtirishdan himoya)</label><div class="eg-btns" style="margin-top:6px"><button type="button" class="btn line sm" id="eg_vqlist">📋 Berilgan hujjatlar / bekor qilish</button></div><div id="eg_vqbox"></div></div>
         <div class="eg-g" data-for="win res hol"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eg_qr" checked> QR kod qo'shish (skanerlansa maktab saytidagi yangiliklarga o'tadi)</label></div>
         <div class="eg-g" data-for="letter">
           <div class="eg-form">
@@ -1867,6 +1868,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
               <div id="newAdminClassBox" class="hidden">
                 <label class="fl" for="newAdminClass" id="newAdminClassLbl" style="margin-top:8px">Sinfi (bir nechta bo'lsa, vergul bilan: 9-A, 9-B)</label>
                 <input class="inp" id="newAdminClass" placeholder="9-A">
+                <label class="fl" for="newAdminPhone" style="margin-top:8px">Telefon raqami (ixtiyoriy: haftalik xulosa Telegramda kelishi uchun; u botga ulangan bo'lishi kerak)</label>
+                <input class="inp" id="newAdminPhone" placeholder="+998 90 123 45 67" inputmode="tel">
               </div>
               <div class="actions" style="margin-top:8px"><button class="btn" id="addAdminBtn" type="button">Qo'shish</button></div>
             </div>
@@ -1916,6 +1919,10 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
             <label class="check" style="margin-top:14px"><input type="checkbox" id="au_abs_on"><span><b>Davomat xabari</b>: o'quvchi darsga kelmasa («Sz», «Kas», «Sb»), ota-onasiga xabar yuboriladi (hisob 10:00 da, kecha va bugun uchun)</span></label>
             <label class="check"><input type="checkbox" id="au_abs_late"><span>Kechikkanlar («Kch») haqida ham xabar yuborilsin</span></label>
             <div class="actions"><button type="button" class="btn line sm" data-au="absence:dry">Sinash: nechta xabar ketadi?</button><button type="button" class="btn line sm" data-au="absence:run">Hozir yuborish</button></div>
+            <label class="check" style="margin-top:14px"><input type="checkbox" id="au_wkp_on"><span><b>Haftalik davomat (ota-onaga)</b>: har yakshanba 10:00 da farzandning o'tgan hafta davomati (dars kunlari, kelgan va kelmagan kunlar) botda yuboriladi</span></label>
+            <div class="actions"><button type="button" class="btn line sm" data-au="weeklyParents:dry">Sinash</button><button type="button" class="btn line sm" data-au="weeklyParents:run">Hozir yuborish (oxirgi 7 kun)</button></div>
+            <label class="check" style="margin-top:14px"><input type="checkbox" id="au_wkt_on"><span><b>Sinf rahbariga haftalik xulosa</b>: har dushanba 10:00 da sinfdagi kelmaganlar, ota-ona ko'rmagan xatlar va yig'ilishga javoblar botda yuboriladi. Sinf rahbarining telefon raqami «Adminlar» bo'limida kiritilgan va u botga ulangan bo'lishi kerak</span></label>
+            <div class="actions"><button type="button" class="btn line sm" data-au="weeklyTeachers:dry">Sinash</button><button type="button" class="btn line sm" data-au="weeklyTeachers:run">Hozir yuborish</button></div>
             <label class="check" style="margin-top:14px"><input type="checkbox" id="au_bk_on"><span><b>Haftalik zaxira</b>: har dushanba barcha xatlar, baza va davomat fayli «Hisobot raqami»ga Telegramda yuboriladi</span></label>
             <div class="actions"><button type="button" class="btn line sm" data-au="backup:dry">Tekshirish</button><button type="button" class="btn line sm" data-au="backup:run">Zaxirani hozir yuborish</button><button type="button" class="btn line sm" data-au="news:run">Rejalashtirilgan yangiliklarni hozir e'lon qilish</button></div>
             <div class="actions" style="margin-top:8px"><button type="button" class="btn line sm" data-au="monthly:dry">📄 Oylik PDF hisobotni tekshirish</button><button type="button" class="btn line sm" data-au="monthly:run">📄 Oylik PDF hisobotni hozir yuborish</button><button type="button" class="btn line sm" data-au="invites:dry">⏰ Taklifnoma eslatmasi: sinash</button><button type="button" class="btn line sm" data-au="invites:run">⏰ Taklifnoma eslatmasini hozir yuborish</button></div>
@@ -3374,22 +3381,22 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
      ko'rilmagan xatlar eslatmasi, dushanba kuni zaxira, 1-sanada oylik hisobot. Bu yerda ularni yoqish/o'chirish va qo'lda sinash. */
   function normAuto(a){
     a=(a && typeof a==='object')?a:{}; var r=a.rem||{}, b=a.bk||{}, s=a.abs||{};
-    return {rem:{on:!!r.on, days:wmClamp(r.days,1,14,3), max:wmClamp(r.max,1,3,1)}, bk:{on:b.on!==false}, abs:{on:!!s.on, late:!!s.late}};
+    return {rem:{on:!!r.on, days:wmClamp(r.days,1,14,3), max:wmClamp(r.max,1,3,1)}, bk:{on:b.on!==false}, abs:{on:!!s.on, late:!!s.late}, wkp:{on:!!(a.wkp&&a.wkp.on)}, wkt:{on:!!(a.wkt&&a.wkt.on)}};
   }
   function autoFill(){
     if(!$('#au_rem_on')) return;
     var a=settings.auto;
     $('#au_rem_on').checked=a.rem.on; $('#au_rem_days').value=String(a.rem.days); $('#au_rem_max').value=String(a.rem.max);
-    $('#au_abs_on').checked=a.abs.on; $('#au_abs_late').checked=a.abs.late; $('#au_bk_on').checked=a.bk.on;
+    $('#au_abs_on').checked=a.abs.on; $('#au_abs_late').checked=a.abs.late; $('#au_bk_on').checked=a.bk.on; $('#au_wkp_on').checked=a.wkp.on; $('#au_wkt_on').checked=a.wkt.on;
   }
   function autoRead(){
     settings.auto=normAuto({rem:{on:$('#au_rem_on').checked, days:$('#au_rem_days').value, max:$('#au_rem_max').value},
-      abs:{on:$('#au_abs_on').checked, late:$('#au_abs_late').checked}, bk:{on:$('#au_bk_on').checked}});
+      abs:{on:$('#au_abs_on').checked, late:$('#au_abs_late').checked}, bk:{on:$('#au_bk_on').checked}, wkp:{on:$('#au_wkp_on').checked}, wkt:{on:$('#au_wkt_on').checked}});
   }
   function autoSave(){
     autoRead(); lset('m28_settings',JSON.stringify(settings));
     if(!db || !curUser) return setMsg('#auMsg','Saqlandi (faqat shu qurilmada)','ok');
-    cloudSaveSettings().then(function(){ setMsg('#auMsg',"Saqlandi. Server shu sozlamaga ko'ra ishlaydi",'ok'); try{ logAudit('auto_changed',{rem:settings.auto.rem.on,abs:settings.auto.abs.on,bk:settings.auto.bk.on}); }catch(e){} },
+    cloudSaveSettings().then(function(){ setMsg('#auMsg',"Saqlandi. Server shu sozlamaga ko'ra ishlaydi",'ok'); try{ logAudit('auto_changed',{rem:settings.auto.rem.on,abs:settings.auto.abs.on,bk:settings.auto.bk.on,wkp:settings.auto.wkp.on,wkt:settings.auto.wkt.on}); }catch(e){} },
       function(){ setMsg('#auMsg',"Shu qurilmada saqlandi, lekin bulutga yozib bo'lmadi",'err'); });
   }
   function autoDescribe(task, dry, r){
@@ -3415,6 +3422,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(!r.meetings) return 'Ertaga yoki bugun yig‘ilishi bor, eslatmasi yoqilgan taklifnoma topilmadi.';
       return dry ? 'Sinov: '+(r.wouldSend||0)+' ta eslatma yuboriladi.'+mi : 'Yuborildi: '+(r.sent||0)+' ta eslatma.'+(r.errors?' Xato: '+r.errors+'.':'')+mi;
     }
+    if(task==='weeklyParents') return dry ? 'Sinov: '+(r.wouldSend||0)+' ta haftalik xabar yuboriladi. Telefon yo\'q: '+(r.noPhone||0)+', Telegramga ulanmagan: '+(r.noLink||0)+', to\'xtatilgan: '+(r.muted||0)+', allaqachon yuborilgan: '+(r.already||0)+'.' : 'Yuborildi: '+(r.sent||0)+' ta haftalik xabar.'+(r.errors?' Xato: '+r.errors+'.':'')+' Allaqachon yuborilgan: '+(r.already||0)+', ulanmagan: '+(r.noLink||0)+'.';
+    if(task==='weeklyTeachers') return (r.teachers?'':'Telefon raqami va sinfi kiritilgan sinf rahbari topilmadi. ')+(dry ? 'Sinov: '+(r.wouldSend||0)+' ta xulosa yuboriladi.' : 'Yuborildi: '+(r.sent||0)+' ta xulosa.'+(r.errors?' Xato: '+r.errors+'.':''))+' Raqam yo\'q: '+(r.noPhone||0)+', botga ulanmagan: '+(r.noLink||0)+', allaqachon yuborilgan: '+(r.already||0)+'.';
     if(task==='news') return dry ? "Muddati kelgan rejalashtirilgan yangilik: "+(r.due||0)+" ta." : "E'lon qilindi: "+(r.published||0)+" ta yangilik"+(r.tgSent?", Telegramga joylandi: "+r.tgSent:"")+".";
     return 'Bajarildi';
   }
@@ -3434,13 +3443,13 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       .then(function(){ $$('#autoCard button').forEach(function(b){ b.disabled=isViewer(); }); });
   }
   function autoSummary(results){
-    var names={news:'Yangiliklar',absence:'Davomat',reminders:'Eslatma',invites:'Taklifnoma eslatmasi',backup:'Zaxira',monthly:'Oylik hisobot'};
+    var names={news:'Yangiliklar',absence:'Davomat',reminders:'Eslatma',weeklyParents:'Haftalik davomat',weeklyTeachers:'Sinf rahbari xulosasi',invites:'Taklifnoma eslatmasi',backup:'Zaxira',monthly:'Oylik hisobot'};
     return (results||[]).map(function(r){
       var s;
       if(r.error) s='xato: '+esc(String(r.error).slice(0,80));
       else if(r.skipped) s='o\'tkazib yuborildi';
       else if(r.task==='news') s=(r.published||0)+" e'lon";
-      else if(r.task==='absence'||r.task==='reminders'||r.task==='invites') s=(r.sent||0)+' ta xabar';
+      else if(r.task==='absence'||r.task==='reminders'||r.task==='invites'||r.task==='weeklyParents'||r.task==='weeklyTeachers') s=(r.sent||0)+' ta xabar';
       else if(r.task==='backup') s=r.sent?'yuborildi':'yuborilmadi';
       else s=(r.status===200?'bajarildi':'xato');
       return '<b>'+(names[r.task]||esc(r.task))+':</b> '+s;
@@ -3860,10 +3869,18 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       var roleTxt = ROLE_LABELS[a.role] || "To'liq";
       if((a.role==='homeroom'||a.role==='attendance') && a.classes && a.classes.length) roleTxt += ' ('+a.classes.join(', ')+')';
       else if(a.role==='attendance') roleTxt += ' (barcha sinflar)';
-      html += '<div class="adm-line"><div class="who"><b>'+esc(a.email)+'</b><small>'+esc(roleTxt)+(a.addedBy?' · qo\'shgan: '+esc(a.addedBy):'')+'</small></div>'+
+      html += '<div class="adm-line"><div class="who"><b>'+esc(a.email)+'</b><small>'+esc(roleTxt)+(a.addedBy?' · qo\'shgan: '+esc(a.addedBy):'')+(a.role==='homeroom'?' · 📱 '+(a.phone?esc(a.phone):'raqam yo\'q'):'')+'</small></div>'+
+              (isOwner&&a.role==='homeroom'?'<button class="rm" type="button" style="background:var(--brand-soft);color:var(--brand)" data-ph="'+esc(a.email)+'">📱 Raqam</button>':'')+
               (isOwner?'<button class="rm" type="button" data-rm="'+esc(a.email)+'">O\'chirish</button>':'')+'</div>';
     });
     $('#adminList').innerHTML = html;
+    $$('#adminList [data-ph]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var em=b.getAttribute('data-ph'), a=adminsList.filter(function(x){ return x.email===em; })[0]||{}, v=window.prompt('Sinf rahbarining telefon raqami (Telegram botga ulangan raqam). Bo\'sh qoldirsangiz, o\'chiriladi:',a.phone||'');
+        if(v===null) return; v=v.replace(/[^\d+]/g,'');
+        db.collection('admins').doc(em).update({phone:v}).then(function(){ setMsg('#adminMsg','Raqam saqlandi','ok'); loadAdmins(); },function(){ setMsg('#adminMsg',"Saqlab bo'lmadi",'err'); });
+      });
+    });
     $$('#adminList [data-rm]').forEach(function(b){
       b.addEventListener('click',function(){
         var em = b.getAttribute('data-rm');
@@ -3879,7 +3896,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     db.collection('admins').get().then(function(qs){
       adminsList = qs.docs.map(function(d){
         var x = d.data()||{};
-        return {email:d.id, addedBy:x.addedBy||'', role:x.role||'full', classes:Array.isArray(x.classes)?x.classes:[]};
+        return {email:d.id, addedBy:x.addedBy||'', role:x.role||'full', phone:x.phone||'', classes:Array.isArray(x.classes)?x.classes:[]};
       }).sort(function(a,b){ return a.email<b.email?-1:1 });
       renderAdminCard();
     },function(e){ console.warn('Adminlar ro\'yxatini olib bo\'lmadi:',e); });
@@ -3902,8 +3919,9 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     }
     var doc = {email:em, addedBy:curUser.email, addedAt:Date.now(), role:role};
     if(classes.length) doc.classes = classes;
+    var ph=($('#newAdminPhone').value||'').replace(/[^\d+]/g,''); if(role==='homeroom' && ph) doc.phone = ph;
     db.collection('admins').doc(em).set(doc).then(function(){
-      $('#newAdmin').value=''; $('#newAdminClass').value=''; $('#newAdminRole').value='full'; $('#newAdminClassBox').classList.add('hidden');
+      $('#newAdmin').value=''; $('#newAdminClass').value=''; $('#newAdminPhone').value=''; $('#newAdminRole').value='full'; $('#newAdminClassBox').classList.add('hidden');
       setMsg('#adminMsg',em+" admin qilib qo'shildi",'ok'); logAudit('admin_added',{email:em, role:role}); loadAdmins();
     },function(){ setMsg('#adminMsg',"Qo'shib bo'lmadi (ruxsat yo'q yoki internet)",'err') });
   });
@@ -4060,7 +4078,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
 .egp .lt{text-align:left;width:100%;font-size:19px;line-height:1.7}.egp .lh{text-align:left;width:100%;font-weight:700;font-size:23px;margin:6px 0 14px}
 .egp .sec{width:100%;text-align:left;margin-top:14px}.egp .sec h3{margin:0 0 8px;font-size:22px;color:#8A6414;border-bottom:3px solid #F2B632;padding-bottom:4px}
 .egp .cols{display:flex;gap:30px}.egp .cols>div{flex:1}.egp .li{padding:3px 0}
-.egp .qr{position:absolute;right:26px;bottom:22px;width:84px;text-align:center;font-size:10px;color:#8A6414;line-height:1.2}.egp .qr svg{width:84px;height:84px;display:block;margin-bottom:2px}.egp .hm{font-size:24px;line-height:1.55;margin:6px 0}
+.egp .qr{position:absolute;right:26px;bottom:22px;width:84px;text-align:center;font-size:10px;color:#8A6414;line-height:1.2}.egp .qr svg{width:84px;height:84px;display:block;margin-bottom:2px}.egp .hm{font-size:24px;line-height:1.55;margin:6px 0}.egp{position:relative}.egp .vq{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:92px;text-align:center;font-size:8.5px;color:#8A6414;line-height:1.15;background:#fff;padding:3px 4px 2px;border-radius:5px}.egp .vq svg{width:78px;height:78px;display:block;margin:0 auto 1px}.egp .vq.ph{height:92px;border:1.5px dashed #8A6414;display:grid;place-items:center;opacity:.6;font-size:16px}.egp:not(.egl) .vq{left:auto;right:26px;transform:none;bottom:22px}.egp.cz1 .vq{left:auto;right:40px;transform:none}
 .egp .dt{display:inline-block;background:#F2B632;color:#143A7B;font-weight:800;font-size:26px;padding:8px 26px;border-radius:30px;margin:16px 0}
 .egs{background:#fff!important;padding:18px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:10px}
 .egs .ivc{position:relative;border:2px solid #F2B632;border-radius:12px;overflow:hidden;background:#fff;color:#143A7B;min-height:0}
@@ -4083,7 +4101,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
 .egs .qc{width:112px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:8.5px;line-height:1.2;color:#8A6414}
 .egs .qc svg{width:108px;height:108px;display:block;margin-bottom:3px;border:3px solid #fff}
 `;
-  var EG={m:'win',w:[{r:'s',n:'',c:'',ph:''}],lTouched:false};
+  var EG={m:'win',w:[{r:'s',n:'',c:'',ph:''}],lTouched:false,tok:{}};
   var EG_HOL={
     nav:{t:'NAVRO‘Z BAYRAMI MUBORAK!',d:'21-mart',m:'Aziz o‘quvchilar, ustozlar va ota-onalar!\nSizni Navro‘z bayrami bilan chin qalbdan tabriklaymiz. Bahor yurtimizga ezgulik, oilalaringizga baxt va farovonlik olib kelsin!'},
     mus:{t:'MUSTAQILLIK KUNI MUBORAK!',d:'1-sentabr',m:'Aziz yurtdoshlar!\nSizni O‘zbekiston Respublikasining Mustaqillik kuni bilan tabriklaymiz. Yurtimiz tinch, osmonimiz musaffo, kelajagimiz porloq bo‘lsin!'},
@@ -4097,15 +4115,15 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function egYearDefault(){ var d=new Date(), y=d.getFullYear(); if(d.getMonth()<8) y--; return y+'–'+(y+1); }
   function egBr(t){ return esc(t||'').replace(/\n/g,'<br>'); }
   function egPer(){ var per=$('#eg_per').value, yr=$('#eg_yr').value.trim(), full=per.indexOf('Butun')===0;
-    return {per:per,yr:yr,full:full,label:full?yr+' O‘QUV YILI YAKUNI':per.toUpperCase()+'  •  '+yr+' O‘QUV YILI',tit:full?yr+' o‘quv yili':per}; }
-  function egQr(){ if(EG.noqr||EG.m==='cert'||EG.m==='letter'||!$('#eg_qr').checked) return ''; var u=location.origin+'/#/yangiliklar'; try{ return '<div class="qr">'+qrSvg(u)+'<div>'+esc(location.hostname)+'</div></div>'; }catch(e){ return ''; } }
+    return {per:per,yr:yr,full:full,label:EG.lblOv||(full?yr+' O‘QUV YILI YAKUNI':per.toUpperCase()+'  •  '+yr+' O‘QUV YILI'),tit:full?yr+' o‘quv yili':per}; }
+  function egQr(){ if(EG.m==='win'&&egVqOn()) return ''; if(EG.noqr||EG.m==='cert'||EG.m==='letter'||!$('#eg_qr').checked) return ''; var u=location.origin+'/#/yangiliklar'; try{ return '<div class="qr">'+qrSvg(u)+'<div>'+esc(location.hostname)+'</div></div>'; }catch(e){ return ''; } }
   function egTheme(){ var th=(EG.thv!=null?EG.thv:(($('#eg_th')||{}).value||'0')); return /^[1-6]$/.test(th)?th:'0'; }
   function egThx(th){ return th==='1'?'<i class="zs1"></i><i class="zs2"></i>':th==='2'?'<i class="zfr"></i><i class="zc a"></i><i class="zc b"></i><i class="zc c"></i><i class="zc d"></i>':(th==='3'||th==='4'||th==='5')?'<i class="zfr"></i>':th==='6'?'<i class="zs2"></i>':''; }
   function egShell(inner,land){ var th=land?'0':egTheme(); return '<div class="egp'+(land?' egl':'')+(th!=='0'?' th'+th:'')+'"><div class="in">'+egThx(th)+inner+(land?'':egQr())+'</div></div>'; }
   function egHead(w){ var im='<img class="hd" style="width:'+(w||440)+'px" src="icons/eng/header.jpg" alt="28-maktab">'; return egTheme()==='6'?'<div class="hdw">'+im+'</div>':im; }
   function egAd(){ return '<div class="ad">28-MAKTAB MA’MURIYATI</div>'; }
   function egCap(w){ var t=w.r==='t'; return (t?'O‘qituvchi':'O‘quvchi')+(w.c?(t?' · '+esc(w.c):', '+esc(w.c)+' sinf'):''); }
-  function egWin(w){ var P=egPer(), t=w.r==='t', fs=w.n.length>26?26:w.n.length>20?32:40;
+  function egWin0(w){ var P=egPer(), t=w.r==='t', fs=w.n.length>26?26:w.n.length>20?32:40;
     var pic=w.ph?'<img class="ph" src="'+w.ph+'" alt="">':'<img class="sh" src="icons/eng/shield.jpg" alt="">';
     var pr=t?'Fidokorona mehnati, bilim va tarbiya yo‘lidagi<br>xizmatlari uchun chin dildan minnatdorchilik bildiramiz!':'A’lo o‘qishi va intizomi uchun tabriklaymiz.<br>Yangi muvaffaqiyatlar tilaymiz!';
     return egShell(egHead()+'<div class="gl"></div><div class="pl">'+esc(P.label)+'</div><div class="t1">ENG YAXSHI</div><div class="t2">'+(t?'O‘QITUVCHI':'O‘QUVCHI')+'</div>'+pic+'<div class="nm" style="font-size:'+fs+'px">'+esc(w.n)+'</div><div class="cap">'+egCap(w)+'</div><div class="pr">'+pr+egAd()+'</div>'); }
@@ -4127,7 +4145,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       '<div class="zbt"><div class="zsg">Maktab direktori</div><div class="zsw"><i class="t t1"></i><i class="t t2"></i><div class="zseal">'+(w.ph?'<img class="zphc" src="'+w.ph+'" alt="">':'<span>28</span>')+'</div></div><div class="zsg r">'+dt+'</div></div></div></div></div>';
     return '<div class="egp egl cz3"><div class="zf1"><div class="zf2"><div class="zem">'+emb+'</div><div class="zsc">28-MAKTAB</div><div class="zt">'+ttl+'</div><div class="zor"><b></b><u>◆</u><b></b></div><div class="zpl">'+lbl+'</div><div class="zcp">'+why+'</div>'+nmh+
       '<div class="zbt"><div>Maktab direktori</div><div>'+dt+'</div></div></div></div></div>'; }
-  function egCert(w){ var P=egPer(), t=w.r==='t', fs=w.n.length>26?34:w.n.length>20?40:46;
+  function egCert0(w){ var P=egPer(), t=w.r==='t', fs=w.n.length>26?34:w.n.length>20?40:46;
     var cd=($('#eg_th')||{}).value||'0'; if(/^[1-6]$/.test(cd)) return egCertNew(cd,w,P,t,fs);
     return egShell(egHead(300)+'<div class="gl" style="margin:12px 0 14px"></div><div class="t1" style="font-size:54px;margin:0">'+esc($('#eg_ct').value.trim()||'FAXRIY YORLIQ')+'</div><div class="pl" style="margin-top:8px">'+esc(P.label)+'</div><div class="cap" style="font-size:'+(function(n){ return n>220?14:n>150?15.5:n>90?17:19; })($('#eg_cr').value.trim().length)+'px;line-height:1.4;max-width:88%;margin:16px 0 8px">'+($('#eg_cr').value.trim()?esc($('#eg_cr').value.replace(/\s*\n\s*/g,' ').trim()):(t?'Eng yaxshi o‘qituvchi':'Eng yaxshi o‘quvchi')+' deb topilgani uchun taqdirlanadi')+'</div><div class="nm" style="font-size:'+fs+'px;width:72%">'+esc(w.n)+'</div><div class="cap">'+egCap(w)+'</div>'+(w.ph?'<img class="ph" style="width:130px;height:130px;margin:auto 0" src="'+w.ph+'" alt="">':'<img class="sh" style="width:130px;margin:auto 0" src="icons/eng/shield.jpg" alt="">')+'<div class="sg" style="margin-top:0"><div>Maktab direktori</div><div style="text-align:right">Sana: '+esc(egDate())+'</div></div>',true); }
   function egDate(){ var v=$('#eg_ld').value||dateISO(new Date()), a=v.split('-'); return a.length===3?a[2]+'.'+a[1]+'.'+a[0]:v; }
@@ -4187,7 +4205,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgNElected(s){ var n=0; KG.S.dirs.forEach(function(d,i){ if(kgElected(s,i)) n++; }); return n; }
   function kgMobile(){ return window.innerWidth<=700; }
   function kgTabs(){
-    var T=[['t','📋 Sinflar'],['m','🏫 Maktablar'],['e','🏆 Saylanganlar'],['d','⬇️ Yuklab olish'],['s','⚙️ Sozlamalar']];
+    var T=[['t','📋 Sinflar'],['m','🏫 Maktablar'],['e','🏆 Saylanganlar'],['v','🗳 Ovoz berish'],['d','⬇️ Yuklab olish'],['s','⚙️ Sozlamalar']];
     $('#kgTabs').innerHTML=T.map(function(t){ return '<button type="button" class="btn sm'+(KG.tab===t[0]?'':' line')+'" data-kgt="'+t[0]+'">'+t[1]+'</button>'; }).join('');
   }
   function kgSchoolBar(){ var S=KG.S;
@@ -4224,9 +4242,12 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     var h='<div class="hint">Har bir maktab va yo‘nalish uchun saylangan o‘quvchini kiriting: ism, sinf va ovoz soni.</div><div class="kg-grid">';
     S.schools.forEach(function(s,si){ h+='<div class="kg-card"><div class="kg-bar" style="margin:0 0 6px"><b>🏫 '+esc(s.n)+'</b><span class="chip" id="kgch'+si+'">'+kgNElected(s)+'/'+S.dirs.length+' saylangan</span></div>';
       S.dirs.forEach(function(d,i){ var e=(s.e&&s.e[i])||{}, k=si+'|'+i;
-        h+='<div class="kg-dir" style="margin-top:8px">'+esc(d[0])+' '+esc(d[1])+'</div><input class="inp" data-kgen="'+k+'|name" placeholder="Saylangan o‘quvchi" value="'+esc(e.name)+'"><div class="kg-two"><input class="inp" data-kgen="'+k+'|cls" placeholder="sinf" value="'+esc(e.cls)+'"><input class="inp" type="number" min="0" inputmode="numeric" data-kgen="'+k+'|votes" placeholder="ovoz" value="'+esc(e.votes)+'"></div>'; });
+        h+='<div class="kg-dir" style="margin-top:8px">'+esc(d[0])+' '+esc(d[1])+'</div><input class="inp" data-kgen="'+k+'|name" placeholder="Saylangan o‘quvchi" value="'+esc(e.name)+'"><div class="kg-bar" style="margin:6px 0 0"><button type="button" class="btn line sm" data-kga="eph" data-kgp="'+k+'">'+(e.ph?'📷 Suratni almashtirish':'📷 Surat qo‘shish')+'</button>'+(e.ph?'<img src="'+e.ph+'" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><button type="button" class="btn line sm" data-kga="ephx" data-kgp="'+k+'">✕</button>':'')+'</div><div class="kg-two"><input class="inp" data-kgen="'+k+'|cls" placeholder="sinf" value="'+esc(e.cls)+'"><input class="inp" type="number" min="0" inputmode="numeric" data-kgen="'+k+'|votes" placeholder="ovoz" value="'+esc(e.votes)+'"></div>'; });
       h+='</div>'; });
-    return h+'</div>'; }
+    h+='</div><input type="file" id="kgPh" accept="image/*" hidden>';
+    h+='<div class="kg-card"><b>🌐 Maktab saytida e‘lon qilish</b><div class="hint">Tanlangan maktab ('+esc(kgSc().n)+') saylanganlari saytda «O‘quvchilar kengashi» sahifasida suratlari bilan chiqadi. Ism va surat hamma uchun ochiq bo‘ladi: o‘quvchi va ota-onasining roziligi bo‘lsin. Maktabni yuqoridagi «Maktablar» bo‘limidan tanlang.</div><div class="kg-bar"><button type="button" class="btn sm" data-kga="pub">🌐 Saytda e‘lon qilish / yangilash</button><button type="button" class="btn line sm" data-kga="unpub">Saytdan olib tashlash</button></div></div>'+
+      '<div class="kg-card"><b>🎓 «Kengash a‘zosi» sertifikati</b><div class="hint">Saylanganlarning hammasiga ismi, yo‘nalishi va surati bilan alohida sertifikat (PDF). Dizayn va QR sozlamalari «E‘lonlar studiyasi»dagidek.</div><div class="kg-bar"><button type="button" class="btn sm" data-kga="certs">🎓 Sertifikatlarni PDF qilish</button></div></div>';
+    return h; }
   function kgViewSet(){ var S=KG.S;
     return '<div class="kg-grid"><div class="kg-card"><b>Yo‘nalishlar</b><div class="hint">Har qatorda: belgi|nomi</div><textarea class="inp" id="kgSd" rows="9">'+esc(S.dirs.map(function(d){ return d[0]+'|'+d[1]; }).join('\n'))+'</textarea></div>'+
       '<div class="kg-card"><b>Sinflar</b><div class="hint">Har qatorda bitta sinf (masalan 9-A)</div><textarea class="inp" id="kgSc" rows="9">'+esc(S.classes.join('\n'))+'</textarea></div></div>'+
@@ -4244,8 +4265,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       '<div class="kg-card"><b>💾 To‘liq zaxira</b><div class="hint">Barcha maktablar, nomzodlar va saylanganlar bitta faylda. Eski kengash_oflayn.html faylidagi «Faylga saqlash» faylini ham shu yerdan ochasiz.</div><div class="kg-bar">'+b('savef','💾 Faylga saqlash (JSON)')+b('openf','📂 Fayldan ochish')+b('print','🖨 Chop etish')+'</div></div>'; }
   function kgRender(){
     if(!KG.S) return; kgTabs();
-    $('#kgMain').innerHTML=KG.tab==='t'?kgViewTable():KG.tab==='m'?kgViewAll():KG.tab==='e'?kgViewElected():KG.tab==='d'?kgViewDl():kgViewSet();
-    if(KG.tab==='t') kgTotals(); }
+    $('#kgMain').innerHTML=KG.tab==='t'?kgViewTable():KG.tab==='m'?kgViewAll():KG.tab==='e'?kgViewElected():KG.tab==='v'?kgViewVote():KG.tab==='d'?kgViewDl():kgViewSet();
+    if(KG.tab==='t') kgTotals(); if(KG.tab==='v') kgPollLoad(); }
   function kgSearch(v){ var r=$('#kgSr'), S=KG.S; v=v.trim().toLowerCase(); if(v.length<2){ r.classList.add('hidden'); return; }
     var out=[]; S.schools.forEach(function(s,si){ S.classes.forEach(function(c){ S.dirs.forEach(function(d,i){ var x=s.d[kgK(c,i)];
       if(x&&x.name&&x.name.toLowerCase().indexOf(v)>-1) out.push('<div data-kgo="'+si+'"><b>'+esc(x.name)+'</b> — '+esc(s.n)+', '+esc(c)+', '+esc(d[0]+' '+d[1])+(x.votes?' · '+esc(x.votes)+' ovoz':'')+'</div>'); }); }); });
@@ -4282,6 +4303,80 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     else if(a==='csv-council') attDl('kengash_'+kgFile(s.n)+'_'+d+'.csv','\ufeff'+kgCsvCouncil([s]),'text/csv;charset=utf-8');
     else if(a==='csv-council-all') attDl('kengash_hamma_maktab_'+d+'.csv','\ufeff'+kgCsvCouncil(S.schools),'text/csv;charset=utf-8');
     else if(a==='csv-class') attDl('nomzodlar_'+kgFile(s.n)+'_'+kgFile(KG.dlC||'hamma_sinf')+'_'+d+'.csv','\ufeff'+kgCsvClasses(s,cl),'text/csv;charset=utf-8'); }
+
+  /* ---- kengash: surat, saytda e'lon, sertifikat, onlayn ovoz ---- */
+  function kgPhoto(file,key){
+    var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){ var s=Math.min(im.width,im.height), c=document.createElement('canvas'); c.width=c.height=240;
+      c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);
+      var q=key.split('|'), sc=KG.S.schools[+q[0]]; if(!sc.e) sc.e={}; var ee=sc.e[+q[1]]||(sc.e[+q[1]]={}); ee.ph=c.toDataURL('image/jpeg',.75); kgSave(); kgRender(); }; im.src=fr.result; };
+    fr.readAsDataURL(file);
+  }
+  function kgPublish(off){
+    if(!db||!curUser||!newsAllowed()) return kgMsg('Saytda e‘lon qilish uchun to‘liq admin sifatida kiring','err');
+    var s=kgSc(), items=[];
+    KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); if(e) items.push({ic:d[0],dir:d[1],n:e[1].name.trim(),c:e[1].cls||e[0]||'',v:e[1].votes||'',ph:e[1].ph||''}); });
+    if(off){ if(!confirm('Kengash sahifasi saytdan olib tashlansinmi?')) return;
+      return db.collection('publicinfo').doc('kengash').set({published:false,items:[],updatedAt:Date.now()}).then(function(){ kgMsg('Saytdan olib tashlandi','ok'); },function(){ kgMsg('Bajarib bo‘lmadi','err'); }); }
+    if(!items.length) return kgMsg('Avval saylanganlarni kiriting','err');
+    if(!confirm(items.length+' nafar saylangan o‘quvchining ismi va surati saytda hamma uchun ochiq e‘lon qilinadi. Roziligi olinganmi? Davom etasizmi?')) return;
+    db.collection('publicinfo').doc('kengash').set({published:true,school:s.n,year:egYearDefault(),items:items,updatedAt:Date.now(),by:(curUser.email||'').toLowerCase()})
+      .then(function(){ kgMsg('✅ Saytda e‘lon qilindi: '+location.origin+'/#/kengash','ok'); try{ logAudit('kengash_publish',s.n); }catch(e){} },function(){ kgMsg('E‘lon qilib bo‘lmadi (ruxsat yo‘q yoki internet)','err'); });
+  }
+  function kgCerts(){
+    var s=kgSc(), ws=[], yr=egYearDefault();
+    KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); if(e&&e[1].name.trim()) ws.push({r:'s',k:'council',n:e[1].name.trim(),c:e[1].cls||e[0]||'',ph:e[1].ph||'',ttl:'KENGASH A‘ZOSI',
+      why:'«'+d[1]+'» yo‘nalishi bo‘yicha '+s.n+' O‘quvchilar kengashi a’zosi etib saylangani uchun',lbl:'O‘QUVCHILAR KENGASHI  •  '+yr+' O‘QUV YILI'}); });
+    if(!ws.length) return kgMsg('Avval saylanganlarni kiriting','err');
+    if(!confirm(ws.length+' ta «Kengash a‘zosi» sertifikati tayyorlansinmi?')) return;
+    kgMsg('Tayyorlanmoqda…'); var m0=EG.m; EG.m='cert';
+    egEnsureTokens(ws).then(function(){ return egCertPdf(ws,'kengash_azolari_sertifikat_'+new Date().toISOString().slice(0,10)+'.pdf',function(n,t){ kgMsg('Tayyorlanmoqda: '+n+' / '+t); }); })
+      .then(function(){ kgMsg('✅ Sertifikatlar tayyor','ok'); }).catch(function(e){ kgMsg('Tayyorlab bo‘lmadi: '+(e&&e.message||'xato')+(!curUser?'':' (QR belgisini studiyada o‘chirib ko‘ring)'),'err'); })
+      .then(function(){ EG.m=m0; });
+  }
+  var KGV={polls:null,busy:false};
+  function kgApi(body){ return curUser.getIdToken().then(function(tok){ return fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(body)}); })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {s:r.status,j:j}; }); }); }
+  function kgPollLoad(){
+    if(!curUser) return; kgApi({act:'kg_poll_list'}).then(function(x){ if(x.s===200){ KGV.polls=x.j.polls||[]; } else KGV.polls=x.s===403?false:null; var b=$('#kgPolls'); if(b&&KG.tab==='v') b.innerHTML=kgPollsHTML(); });
+  }
+  function kgViewVote(){
+    var S=KG.S, s=kgSc(), dopt=S.dirs.map(function(d,i){ return '<option value=\"'+i+'\">'+esc(d[0]+' '+d[1])+'</option>'; }).join('');
+    var nums={}; S.classes.forEach(function(c){ var m=/^\d+/.exec(c); if(m) nums[m[0]]=1; });
+    return '<div class=\"hint\">Bir yo‘nalish — bitta saylov. «Botga yuborish» bosilganda ovoz berish huquqi bor sinflardagi har bir o‘quvchining ro‘yxatdagi telefon raqamiga ulangan Telegramga nomzodlar tugmalari yuboriladi. <b>Bir o‘quvchi — bir ovoz</b>, ovozni o‘zgartirib bo‘lmaydi. Natijada faqat jami ovoz ko‘rinadi.</div>'+
+      '<div class=\"kg-card\"><b>Yangi saylov</b><div class=\"kg-form\"><div><label class=\"fl\" for=\"kvDir\">Yo‘nalish</label><select class=\"inp\" id=\"kvDir\">'+dopt+'</select></div><div><label class=\"fl\" for=\"kvCls\">Ovoz beradigan sinflar</label><input class=\"inp\" id=\"kvCls\" value=\"'+esc(Object.keys(nums).join(', '))+'\" placeholder=\"5, 6, 9-A\"></div></div>'+
+      '<label class=\"fl\" for=\"kvCands\" style=\"margin-top:8px\">Nomzodlar (har qatorda: Ism familiya, sinf)</label><textarea class=\"inp\" id=\"kvCands\" rows=\"6\">'+esc(kgCandText(0))+'</textarea>'+
+      '<div class=\"kg-bar\"><button type=\"button\" class=\"btn sm\" data-kga=\"vnew\">＋ Saylovni yaratish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vfill\">Nomzodlarni jadvaldan olish</button></div><div class=\"hint\">Sinflar: «9» — butun 9-parallel (9-A, 9-B…), «9-A» — faqat shu sinf.</div></div><div id=\"kgPolls\">'+kgPollsHTML()+'</div>';
+  }
+  function kgCandText(di){ var s=kgSc(); return kgFilled(s,di).map(function(f){ return f[1].name.trim()+', '+f[0]; }).join('\n'); }
+  function kgPollsHTML(){
+    var P=KGV.polls; if(P===false) return '<p class=\"hint\">Saylovlarni faqat to‘liq admin boshqaradi.</p>'; if(!P) return '<p class=\"hint\">Yuklanmoqda…</p>'; if(!P.length) return '<p class=\"hint\">Hali saylov yaratilmagan.</p>';
+    return P.map(function(p){ var mx=Math.max.apply(null,p.cands.map(function(c){ return c.votes; }).concat([1])), top=Math.max.apply(null,p.cands.map(function(c){ return c.votes; }).concat([0]));
+      return '<div class=\"kg-card\"><div class=\"kg-bar\" style=\"margin:0\"><b>'+esc(p.title)+'</b><span class=\"chip\">'+(p.status==='open'?'ochiq':'yopilgan')+'</span><span class=\"chip\">ovoz berdi: '+p.voted+' / '+p.sent+' (botga yuborilgan)</span></div>'+
+        p.cands.map(function(c){ return '<div style=\"margin:6px 0\"><div style=\"display:flex;justify-content:space-between;gap:8px\"><span>'+(c.votes&&c.votes===top?'🏆 ':'')+esc(c.n)+(c.c?' <span class=\"mut\">'+esc(c.c)+'</span>':'')+'</span><b>'+c.votes+'</b></div><div style=\"height:8px;background:var(--brand-soft);border-radius:6px\"><i style=\"display:block;height:8px;border-radius:6px;background:var(--brand);width:'+Math.round(100*c.votes/mx)+'%\"></i></div></div>'; }).join('')+
+        '<div class=\"kg-bar\">'+(p.status==='open'?'<button type=\"button\" class=\"btn sm\" data-kga=\"vsend\" data-kgp=\"'+esc(p.id)+'\">📨 Botga yuborish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vresend\" data-kgp=\"'+esc(p.id)+'\">🔁 Ovoz bermaganlarga qayta</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vclose\" data-kgp=\"'+esc(p.id)+'\">✅ Yopish</button>':'<button type=\"button\" class=\"btn line sm\" data-kga=\"vopen\" data-kgp=\"'+esc(p.id)+'\">Qayta ochish</button>')+
+        '<button type=\"button\" class=\"btn line sm\" data-kga=\"vwin\" data-kgp=\"'+esc(p.id)+'\">🏆 G‘olibni «Saylanganlar»ga qo‘yish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vdel\" data-kgp=\"'+esc(p.id)+'\">🗑</button></div></div>'; }).join('');
+  }
+  function kgVoteAct(a,id){
+    var p=(KGV.polls||[]).filter(function(x){ return x.id===id; })[0];
+    if(a==='vwin'){ if(!p) return; var top=p.cands.slice().sort(function(x,y){ return y.votes-x.votes; }), w=top[0]; if(!w||!w.votes) return kgMsg('Hali ovoz yo‘q','err');
+      if(top[1]&&top[1].votes===w.votes) return kgMsg('Birinchi o‘rinda ovozlar teng: g‘olibni qo‘lda kiriting','err');
+      var di=-1; KG.S.dirs.forEach(function(d,i){ if(d[1]===p.dir) di=i; }); if(di<0) return kgMsg('Yo‘nalish topilmadi','err');
+      var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n?old.ph:'')}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
+    if(a==='vdel'&&!confirm('Saylov va barcha ovozlar o‘chiriladi. Davom etasizmi?')) return;
+    if(a==='vsend'||a==='vresend'){ if(!confirm('Bulletenlar o‘quvchilarning Telegramiga hozir yuboriladi. Davom etasizmi?')) return; }
+    var body={act:a==='vsend'||a==='vresend'?'kg_poll_send':a==='vdel'?'kg_poll_delete':'kg_poll_close',id:id};
+    if(a==='vresend') body.only='all'; if(a==='vopen') body.open=true;
+    kgMsg('Bajarilmoqda…'); kgApi(body).then(function(x){
+      if(x.s!==200) return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err');
+      kgMsg(body.act==='kg_poll_send'?'📨 Yuborildi: '+x.j.sent+' ta. Botga ulanmagan: '+x.j.nolink+', raqami yo‘q: '+x.j.nophone+', allaqachon yuborilgan/ovoz bergan: '+x.j.skipped+'.':'Bajarildi','ok'); kgPollLoad(); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
+  }
+  function kgVoteNew(){
+    var di=+$('#kvDir').value, d=KG.S.dirs[di], cands=$('#kvCands').value.split('\n').map(function(l){ var p=l.split(/[,;\t]/); return {n:(p[0]||'').trim(),c:(p[1]||'').trim()}; }).filter(function(x){ return x.n; });
+    var cl=$('#kvCls').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    if(cands.length<2) return kgMsg('Kamida 2 ta nomzod kerak','err');
+    kgApi({act:'kg_poll_create',title:d[1]+' yo‘nalishi bo‘yicha saylov',dir:d[1],school:kgSc().n,classes:cl,cands:cands}).then(function(x){
+      if(x.s!==200) return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err'); kgMsg('Saylov yaratildi. Endi «Botga yuborish» ni bosing','ok'); kgPollLoad(); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
+  }
   function kgBind(){
     var root=$('#tab-kengash');
     root.addEventListener('click',function(e){ var t=e.target, b;
@@ -4292,6 +4387,12 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(a==='addsch'){ var n=$('#kgNew').value.trim(); if(n){ S.schools.push({n:n,d:{},e:{}}); S.cur=S.schools.length-1; kgSave(); kgRender(); } }
       else if(a==='applyset'){ var d=$('#kgSd').value.split('\n').filter(function(l){ return l.trim(); }).map(function(l){ var p=l.split('|'); return p.length>1?[p[0].trim(),p.slice(1).join('|').trim()]:['',l.trim()]; }), c=$('#kgSc').value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
         if(d.length&&c.length){ S.dirs=d; S.classes=c; kgSave(); kgRender(); kgMsg('Saqlandi','ok'); } }
+      else if(a==='eph'){ KG.phT=b.getAttribute('data-kgp'); $('#kgPh').click(); }
+      else if(a==='ephx'){ var q=b.getAttribute('data-kgp').split('|'), ee=S.schools[+q[0]].e&&S.schools[+q[0]].e[+q[1]]; if(ee){ delete ee.ph; kgSave(); kgRender(); } }
+      else if(a==='pub') kgPublish(false); else if(a==='unpub') kgPublish(true); else if(a==='certs') kgCerts();
+      else if(a==='vnew') kgVoteNew();
+      else if(a==='vfill'){ $('#kvCands').value=kgCandText(+$('#kvDir').value); }
+      else if(/^v(send|resend|close|open|win|del)$/.test(a)) kgVoteAct(a,b.getAttribute('data-kgp'));
       else if(a==='exp') $('#kgBk').value=JSON.stringify(S);
       else if(a==='imp'){ try{ var o=kgNorm(JSON.parse($('#kgBk').value)); if(o){ KG.S=o; KG.S.cur=0; kgSave(); KG.tab='t'; kgRender(); kgMsg('Tiklandi','ok'); } else $('#kgBk').value='Noto‘g‘ri zaxira'; }catch(x){ $('#kgBk').value='Noto‘g‘ri zaxira matni'; } }
       else if(a==='savef') attDl('kengash_zaxira_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S),'application/json');
@@ -4310,6 +4411,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(t.id==='kgSel'){ KG.S.cur=+t.value; kgSave(); kgRender(); }
       else if(t.id==='kgCls'){ KG.cls=t.value; kgRender(); }
       else if(t.id==='kgDlS') KG.dlS=+t.value; else if(t.id==='kgDlC') KG.dlC=t.value; else if(t.id==='kgTh') KG.th=t.value;
+      else if(t.id==='kvDir'){ $('#kvCands').value=kgCandText(+t.value); }
+      else if(t.id==='kgPh'){ var pf=t.files[0]; if(pf&&KG.phT) kgPhoto(pf,KG.phT); t.value=''; }
       else if(t.id==='kgFile'){ var f=t.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ var o=kgNorm(JSON.parse(r.result)); if(o){ KG.S=o; KG.S.cur=0; kgSave(); KG.tab='t'; kgRender(); kgMsg('Fayldagi ma‘lumot yuklandi','ok'); } else kgMsg('Noto‘g‘ri fayl','err'); }catch(x){ kgMsg('Faylni o‘qib bo‘lmadi','err'); } }; r.readAsText(f); t.value=''; }
     });
     window.addEventListener('resize',function(){ if(KG.init&&KG.tab==='t'&&!$('#tab-kengash').classList.contains('hidden')){ var m=kgMobile(); if(m!==KG._m){ KG._m=m; kgRender(); } } });
@@ -4530,7 +4633,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     EG.noqr=false; egMsg('Albom tayyorlanmoqda…');
     egShots(pages,false,2).then(function(cvs){ var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true}); cvs.forEach(function(cv,i){ if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); }); pdf.save('28-maktab_albom_'+yr.replace(/[^0-9-]+/g,'-')+'.pdf'); egMsg(''); }).catch(function(){ EG.noqr=false; egMsg('Albomni tayyorlab bo‘lmadi'); }); }
   function egNotify(id){ return curUser.getIdToken().then(function(tok){ return fetch('/api/forms?a=eng',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,idToken:tok})}); }).then(function(r){ return r.json().catch(function(){ return {ok:false,error:'Server javobi noto‘g‘ri'}; }); }); }
-  function egPrint(){ var P=egPages(false); if(!P.h.length) return;
+  function egPrint0(){ var P=egPages(false); if(!P.h.length) return;
     var f=document.createElement('iframe'); f.style.cssText='position:fixed;left:-9999px;width:'+(P.land?1123:794)+'px;height:'+(P.land?794:1123)+'px;border:0'; document.body.appendChild(f);
     var d=f.contentWindow.document; d.open();
     d.write('<!doctype html><html><head><meta charset="utf-8"><base href="'+document.baseURI+'"><style>@page{size:A4 '+(P.land?'landscape':'portrait')+';margin:0}html,body{margin:0}.egp{page-break-after:always;break-after:page}.egp:last-child{page-break-after:auto}'+EG_CSS+'</style></head><body>'+P.h.join('')+'</body></html>'); d.close();
@@ -4543,11 +4646,11 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     var els=[].slice.call(host.querySelectorAll('.egp')), out=[], i=0;
     function nx(){ if(i>=els.length){ host.remove(); return out; } return html2canvas(els[i],{scale:scale,backgroundColor:'#ffffff',logging:false,useCORS:true}).then(function(cv){ out.push(cv); i++; return nx(); }); }
     return Promise.resolve(nx()).catch(function(e){ host.remove(); throw e; }); }
-  function egPdf(){ var P=egPages(false); if(!P.h.length) return; egMsg('PDF tayyorlanmoqda…');
+  function egPdf0(){ var P=egPages(false); if(!P.h.length) return; egMsg('PDF tayyorlanmoqda…');
     egShots(P.h,P.land,2).then(function(cvs){ var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:P.land?'landscape':'portrait',compress:true}), W=P.land?297:210, H=P.land?210:297;
       cvs.forEach(function(cv,i){ if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H); });
       pdf.save('28-maktab_'+EG.m+'_'+$('#eg_per').value.replace(/[^A-Za-z0-9-]+/g,'_')+'.pdf'); egMsg(''); }).catch(function(){ egMsg("PDF qilib bo‘lmadi, «Chop etish» dan foydalaning"); }); }
-  function egSite(){
+  function egSite0(){
     var m=EG.m; if(!db||!curUser) return egMsg("Internet yoki kirish yo‘q"); if(!newsPostAllowed()) return egMsg('E’lon qilishga ruxsatingiz yo‘q');
     var P=egPer(), pg=egPages(true), W=EG.w.filter(function(x){return x.n.trim()}), title, body;
     if(m==='win'){ if(!W.length) return egMsg('Avval kamida bitta g‘olib ismini yozing'); title=P.tit+' eng yaxshilari'; }
@@ -4606,6 +4709,83 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   $('#eg_th').addEventListener('change',function(){ egDraw(); egSaveLater(); });
   $('#eg_sugb').addEventListener('click',egSuggest); $('#eg_bulkb').addEventListener('click',egBulk); $('#eg_bclsb').addEventListener('click',egClassAdd); $('#eg_album').addEventListener('click',egAlbum);
   $('#eg_sug').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(b.hasAttribute('data-sugc')){ egAddRows(EG.sugC); egMsg(EG.sugC.length+' ta qo‘shildi'); } else if(b.hasAttribute('data-sug')){ egAddRows([EG.sug[+b.getAttribute('data-sug')]]); } });
+
+  /* ---------- Haqiqiylik QR kodi (api/_cert.js) va ommaviy sertifikat ---------- */
+  function egVqOn(){ var e=$('#eg_vq'); return !!(e&&e.checked); }
+  function egVqItem(w){
+    var P=egPer(), t=w.r==='t';
+    if(EG.m==='win'&&!w.k) return {k:'win',n:w.n,c:w.c||'',r:t?'t':'s',ttl:'ENG YAXSHI '+(t?'O‘QITUVCHI':'O‘QUVCHI'),why:'',lbl:P.label.replace(/\s+/g,' '),d:''};
+    var ttl=(w.ttl!=null?w.ttl:$('#eg_ct').value).trim()||'FAXRIY YORLIQ';
+    var why=(w.why!=null?w.why:$('#eg_cr').value).replace(/\s+/g,' ').trim()||((t?'Eng yaxshi o‘qituvchi':'Eng yaxshi o‘quvchi')+' deb topilgani uchun taqdirlanadi');
+    return {k:w.k||'cert',n:w.n,c:w.c||'',r:t?'t':'s',ttl:ttl,why:why,lbl:(w.lbl||P.label).replace(/\s+/g,' '),d:egDate()};
+  }
+  function egVq(w){
+    if(!egVqOn()||!w.n||!w.n.trim()) return '';
+    var t=EG.tok[JSON.stringify(egVqItem(w))];
+    if(!t) return '<div class="vq ph">QR</div>';
+    try{ return '<div class="vq">'+qrSvg(location.origin+'/#/tekshirish/'+t)+'<div>Haqiqiylikni tekshirish</div></div>'; }catch(e){ return ''; }
+  }
+  function egVqAdd(h,w,deep){ var v=egVq(w); if(!v) return h; var tail=deep?'</div></div>':'</div>', i=h.lastIndexOf(tail); return i<0?h:h.slice(0,i)+v+h.slice(i); }
+  function egWin(w){ return egVqAdd(egWin0(w),w,true); }
+  function egCert(w){
+    var ct=$('#eg_ct'), cr=$('#eg_cr'), a=ct.value, b=cr.value, c=EG.lblOv, h;
+    try{ if(w.ttl!=null) ct.value=w.ttl; if(w.why!=null) cr.value=w.why; EG.lblOv=w.lbl||null; h=egCert0(w); }
+    finally{ ct.value=a; cr.value=b; EG.lblOv=c; }
+    return egVqAdd(h,w,!/^[1-6]$/.test(($('#eg_th')||{}).value||'0'));
+  }
+  function egEnsureTokens(ws){
+    if(!egVqOn()) return Promise.resolve();
+    if(!curUser) return Promise.reject(new Error('tizimga kirilmagan'));
+    var items=[], keys=[];
+    ws.forEach(function(w){ if(!w.n||!w.n.trim()) return; var it=egVqItem(w), k=JSON.stringify(it); if(!EG.tok[k]&&keys.indexOf(k)<0){ keys.push(k); items.push(it); } });
+    var p=Promise.resolve();
+    for(var i=0;i<items.length;i+=80) (function(i){ p=p.then(function(){ return egIvCall({act:'cert_issue',items:items.slice(i,i+80)}); }).then(function(x){
+      if(x.s!==200) throw new Error((x.j&&x.j.error)||('xato '+x.s));
+      (x.j.items||[]).forEach(function(r){ EG.tok[keys[i+r.i]]=r.t; }); }); })(i);
+    return p;
+  }
+  function egWithTokens(fn){
+    if(EG.m!=='win'&&EG.m!=='cert') return fn();
+    egMsg('Haqiqiylik QR tayyorlanmoqda…');
+    egEnsureTokens(EG.w).then(function(){ egMsg(''); egDraw(); fn(); }).catch(function(e){ egMsg('QR tayyorlab bo‘lmadi: '+(e&&e.message||'xato')+'. Internetni tekshiring yoki «Haqiqiylik QR» belgisini olib tashlang.'); });
+  }
+  function egPrint(){ egWithTokens(egPrint0); }
+  function egPdf(){ egWithTokens(egPdf0); }
+  function egSite(){ egWithTokens(egSite0); }
+  /* ws -> bitta landshaft PDF (4 tadan bo'lib chizadi, xotira tejaladi) */
+  function egCertPdf(ws,fname,note){
+    var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true}), n=0, p=Promise.resolve();
+    for(var i=0;i<ws.length;i+=4) (function(part){ p=p.then(function(){ return egShots(part.map(egCert),true,2); }).then(function(cvs){
+      cvs.forEach(function(cv){ if(n) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,297,210); n++; });
+      if(note) note(n,ws.length); }); })(ws.slice(i,i+4));
+    return p.then(function(){ pdf.save(fname); });
+  }
+  function egBulkCert(){
+    var c=$('#eg_bcls').value; if(!c) return egMsg('Sinfni tanlang');
+    var st=roster.students.filter(function(x){ return (x.cls||'')===c; }).sort(function(a,b){ return a.name.localeCompare(b.name,'uz'); });
+    if(!st.length) return egMsg('Bu sinfda o‘quvchi yo‘q');
+    var ws=st.map(function(x){ return {r:'s',n:x.name,c:x.cls||'',ph:''}; }), per=40, parts=Math.ceil(ws.length/per);
+    if(!confirm(c+' sinfi: '+ws.length+' nafar o‘quvchiga alohida sertifikat tayyorlansinmi'+(parts>1?' ('+parts+' ta PDF fayl)':'')+'?')) return;
+    var btn=$('#eg_bulkcert'); btn.disabled=true; egMsg('Tayyorlanmoqda…');
+    var base=c.replace(/[^A-Za-z0-9-]+/g,'_'), p=egEnsureTokens(ws);
+    for(var k=0;k<parts;k++) (function(k){ p=p.then(function(){ return egCertPdf(ws.slice(k*per,(k+1)*per),'sertifikat_'+base+(parts>1?'_'+(k+1):'')+'.pdf',function(n,t){ egMsg('Sertifikatlar tayyorlanmoqda: '+(k*per+n)+' / '+ws.length); }); }); })(k);
+    p.then(function(){ egMsg('✅ '+ws.length+' ta sertifikat tayyor'+(parts>1?' ('+parts+' ta fayl: brauzer bir nechta yuklashga ruxsat so‘rashi mumkin)':'')+'.'); })
+     .catch(function(e){ egMsg('Tayyorlab bo‘lmadi: '+(e&&e.message||'xato')); }).then(function(){ btn.disabled=false; });
+  }
+  function egVqList(){
+    var box=$('#eg_vqbox'); if(!curUser) return egMsg('Tizimga kiring');
+    box.innerHTML='<p class="hint">Yuklanmoqda…</p>';
+    egIvCall({act:'cert_list'}).then(function(x){
+      if(x.s!==200){ box.innerHTML='<p class="hint">'+(x.s===403?'Bu bo‘limga faqat to‘liq admin kira oladi.':'Yuklab bo‘lmadi')+'</p>'; return; }
+      var a=x.j.items||[]; box.innerHTML=a.length?'<div style="max-height:260px;overflow:auto">'+a.map(function(r){ return '<div class="adm-line"><div class="who"><b>'+esc(r.n)+(r.c?' · '+esc(r.c):'')+'</b><small>'+esc(r.ttl)+' · '+esc(fmtDate(new Date(r.issuedAt).toISOString().slice(0,10)))+' · tekshirildi: '+(r.views||0)+(r.revoked?' · <b>BEKOR QILINGAN</b>':'')+'</small></div><button class="rm" type="button" data-vqrev="'+esc(r.t)+'" data-on="'+(r.revoked?'0':'1')+'">'+(r.revoked?'Qayta tiklash':'Bekor qilish')+'</button></div>'; }).join('')+'</div>':'<p class="hint">Hali QR kodli hujjat berilmagan.</p>';
+    }).catch(function(){ box.innerHTML='<p class="hint">Server bilan aloqa yo‘q</p>'; });
+  }
+  $('#eg_vqlist').addEventListener('click',egVqList);
+  $('#eg_vqbox').addEventListener('click',function(e){ var b=e.target.closest('[data-vqrev]'); if(!b) return; var on=b.getAttribute('data-on')==='1';
+    if(on&&!confirm('Bu hujjat «haqiqiy emas» deb belgilansinmi? Skanerlaganlarga «bekor qilingan» ko‘rsatiladi.')) return;
+    egIvCall({act:'cert_revoke',t:b.getAttribute('data-vqrev'),on:on}).then(function(x){ if(x.s===200) egVqList(); else egMsg('Bajarib bo‘lmadi'); }); });
+  $('#eg_bulkcert').addEventListener('click',egBulkCert);
+  $('#eg_vq').addEventListener('change',egDraw);
   $('#eg_print').addEventListener('click',egPrint); $('#eg_pdf').addEventListener('click',egPdf); $('#eg_site').addEventListener('click',egSite);
 
   /* ---------- tabs ---------- */
@@ -6492,8 +6672,20 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     h+='<div class="card"><h3>Hafta peshqadamlari</h3>'+(rk.length?'<ul class="home-list">'+rk.map(function(o,i){return '<li><span>'+['🥇','🥈','🥉'][i]+' <button type="button" class="lnk cls" data-cls="'+esc(o.c)+'"><b>'+esc(o.c)+'</b></button></span><span class="pbar"><i style="width:'+o.p+'%"></i></span><b>'+o.p.toFixed(1)+'%</b></li>'}).join('')+'</ul>':'<p class="hint">Ma\'lumot yo\'q.</p>')+'</div>';
     h+='<div class="card"><h3>⚠️ Diqqat ro\'yxati</h3>'+(dq.length?'<ul class="home-list">'+dq.slice(0,5).map(function(p){return '<li><span><b>'+esc(p.s.name)+'</b> <small>'+esc(p.s.cls||'—')+'</small></span><span class="hint">'+(p.mx>=3?p.mx+' kun ketma-ket':p.zm+' marta sababsiz')+'</span></li>'}).join('')+'</ul>'+(dq.length>5?'<p class="hint">+ yana '+(dq.length-5)+' ta. To\'liq ro\'yxat: Statistika.</p>':''):'<p class="hint">Hozircha bunday o\'quvchi yo\'q 👍</p>')+'</div>';
     var lg=loadLog().filter(function(e){return inMyClasses(e.cls)}).sort(function(x,y){return (y.at||0)-(x.at||0)}).slice(0,5);
-    h+='<div class="card"><h3>Oxirgi xatlar</h3>'+(lg.length?'<ul class="home-list">'+lg.map(function(e){return '<li><span><b>'+esc(e.name)+'</b> <small>'+esc(normClass(e.cls))+'</small></span><span class="hint">'+esc(fmtDate(e.date))+'</span></li>'}).join('')+'</ul><button type="button" class="btn line sm" data-gonav="log">Hammasini ko\'rish</button>':'<p class="hint">Hali xat yo\'q.</p>')+'</div></div>';
-    box.innerHTML=h; if(window.__ui&&__ui.tour) setTimeout(function(){__ui.tour()},700);
+    h+='<div class="card"><h3>Oxirgi xatlar</h3>'+(lg.length?'<ul class="home-list">'+lg.map(function(e){return '<li><span><b>'+esc(e.name)+'</b> <small>'+esc(normClass(e.cls))+'</small></span><span class="hint">'+esc(fmtDate(e.date))+'</span></li>'}).join('')+'</ul><button type="button" class="btn line sm" data-gonav="log">Hammasini ko\'rish</button>':'<p class="hint">Hali xat yo\'q.</p>')+'</div><div class="card" id="homeMeets"><h3>📅 Yaqin yig‘ilishlar</h3><p class="hint">Yuklanmoqda…</p></div></div>';
+    box.innerHTML=h; homeMeetsLoad(); if(window.__ui&&__ui.tour) setTimeout(function(){__ui.tour()},700);
+  }
+  var HM={at:0,list:null};
+  function homeMeetsDraw(){
+    var el=$('#homeMeets'); if(!el) return; var iso=dateISO(new Date()), a=(HM.list||[]).filter(function(m){ return m.date&&m.date>=iso; }).sort(function(x,y){ return x.date.localeCompare(y.date); }).slice(0,4);
+    el.innerHTML='<h3>📅 Yaqin yig‘ilishlar</h3>'+(a.length?'<ul class="home-list">'+a.map(function(m){ return '<li><span><b>'+esc(fmtDate(m.date))+'</b> <small>'+esc(m.cls||'')+(m.title?' · '+esc(m.title):'')+'</small></span><span class="hint">🙋 '+m.yes+' · 🙅 '+m.no+' · 👁 '+m.seen+'/'+m.total+'</span></li>'; }).join('')+'</ul><button type="button" class="btn line sm" data-gonav="eng">Taklifnomalar</button>':'<p class="hint">Yaqin kunlarda yig‘ilish rejalashtirilmagan.</p>');
+  }
+  function homeMeetsLoad(){
+    if(HM.list&&Date.now()-HM.at<60000) return homeMeetsDraw();
+    if(!curUser||isViewer()){ var el=$('#homeMeets'); if(el) el.innerHTML='<h3>📅 Yaqin yig‘ilishlar</h3><p class="hint">Kirish kerak.</p>'; return; }
+    curUser.getIdToken().then(function(tok){ return fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({act:'iv_list'})}); })
+      .then(function(r){ return r.ok?r.json():{meets:[]}; }).then(function(j){ HM.list=j.meets||[]; HM.at=Date.now(); homeMeetsDraw(); })
+      .catch(function(){ var el=$('#homeMeets'); if(el) el.innerHTML='<h3>📅 Yaqin yig‘ilishlar</h3><p class="hint">Yuklab bo‘lmadi.</p>'; });
   }
 
   var d=document;
