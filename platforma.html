@@ -4188,7 +4188,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgSave(){ KG.S.u=Date.now(); try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} clearTimeout(KG._t); KG._t=setTimeout(kgPush,1500); }
   function kgPush(){
     if(!db||!curUser||!newsAllowed()){ kgSync('Ma‘lumot faqat shu qurilmada saqlanmoqda (bulutga yozish uchun to‘liq admin kerak).'); return; }
-    db.collection('adminonly').doc('kengash').set({data:KG.S,updatedAt:KG.S.u}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'); });
+    db.collection('adminonly').doc('kengash').set({data:KG.S,updatedAt:KG.S.u}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(e){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'+(e&&e.code?' (sabab: '+e.code+')':'')); });
   }
   function kgPull(){
     if(!db||!curUser) return;
@@ -4197,7 +4197,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(cs&&(cs.u||0)>(KG.S.u||0)){ KG.S=cs; try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} kgRender(); kgSync('☁️ Bulutdagi yangi ma‘lumot yuklandi.'); }
       else if(!cs||(KG.S.u||0)>(cs.u||0)){ if(KG.S.u) kgPush(); }
       else kgSync('☁️ Bulut bilan bir xil.');
-    }).catch(function(){ kgSync('Bulutga ulanib bo‘lmadi, ma‘lumot shu qurilmada.'); });
+    }).catch(function(e){ kgSync('Bulutga ulanib bo‘lmadi, ma‘lumot shu qurilmada.'+(e&&e.code?' (sabab: '+e.code+(e.code==='permission-denied'?': bu hisobning ruxsati yo‘q yoki Firestore qoidalari yangilanmagan':'')+')':'')); });
   }
   function kgInit(){ if(!KG.init){ KG.S=kgLoadLocal(); KG.cls=KG.S.classes[0]||''; KG.init=true; kgPull(); } kgRender(); }
   function kgFilled(s,i){ var o=[]; KG.S.classes.forEach(function(c){ var x=s.d[kgK(c,i)]; if(x&&x.name&&x.name.trim()) o.push([c,x]); }); return o; }
