@@ -52,6 +52,11 @@ const D = {
     kv_ask: "🗳 <b>O'quvchilar kengashi saylovi</b>\n{title}\n\nOvoz beruvchi: <b>{who}</b>\nBir o'quvchi — bir ovoz, keyin o'zgartirib bo'lmaydi. Nomzodni tanlang:",
     kv_done: 'Ovozingiz qabul qilindi ✅', kv_already: 'Bu o‘quvchi nomidan allaqachon ovoz berilgan', kv_closed: 'Saylov yopilgan', kv_denied: "Ruxsat yo'q",
     kv_after: "✅ {who} nomidan ovoz qabul qilindi: <b>{cand}</b>",
+    kv_web_closed: "Bu saylovda ovoz berish hozir yopiq yoki hali ochilmagan. Maktab e'lonini kuting.",
+    kv_web_nostudent: "Telefon raqamingiz maktab bazasida o'quvchi raqami sifatida topilmadi. Ovoz berish uchun o'quvchining maktabda ro'yxatdan o'tgan raqami (yoki ota-onasining raqami) botga ulangan bo'lishi kerak. Savol bo'lsa, sinf rahbariga murojaat qiling.",
+    kv_web_noclass: "Bu saylovda sizning farzandingiz/o'quvchi sinfi ovoz bermaydi.",
+    kv_web_all_done: "✅ Siz bu saylovda allaqachon ovoz bergansiz. Rahmat!",
+    kv_web_some_done: "ℹ️ Yana {n} ta o'quvchi nomidan ovoz allaqachon berilgan.",
   },
   ru: {
     choose_lang: 'Tilni tanlang / Выберите язык',
@@ -102,6 +107,11 @@ const D = {
     kv_ask: '🗳 <b>Выборы в Совет учащихся</b>\n{title}\n\nГолосует: <b>{who}</b>\nОдин ученик — один голос, изменить его нельзя. Выберите кандидата:',
     kv_done: 'Ваш голос принят ✅', kv_already: 'От имени этого ученика уже проголосовали', kv_closed: 'Голосование закрыто', kv_denied: 'Нет доступа',
     kv_after: '✅ Голос от имени {who} принят: <b>{cand}</b>',
+    kv_web_closed: 'Голосование сейчас закрыто или ещё не открыто. Ожидайте объявления школы.',
+    kv_web_nostudent: 'Ваш номер не найден в базе школы как номер ученика. Чтобы проголосовать, к боту должен быть подключён номер, указанный в школе для ученика (или номер родителя). По вопросам обратитесь к классному руководителю.',
+    kv_web_noclass: 'В этом голосовании класс вашего ученика не участвует.',
+    kv_web_all_done: '✅ Вы уже проголосовали. Спасибо!',
+    kv_web_some_done: 'ℹ️ От имени ещё {n} учеников голос уже отдан.',
   },
 };
 
