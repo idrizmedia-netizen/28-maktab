@@ -52,6 +52,7 @@ async function createPoll(db, email, b, now) {
     classes: (Array.isArray(b.classes) ? b.classes : []).map((c) => normClass(clip(c, 20))).filter(Boolean).slice(0, 40),
     cands: uniq.map((x, i) => ({ i, n: x.n, c: x.c })),
     status: 'open', createdAt: now, createdBy: email, sentAt: 0,
+    web: false,   // true bo'lsa, saytdagi «Ovoz berish» tugmasi shu saylov uchun ishlaydi (kg_poll_web)
   };
   await db.collection('kg_polls').doc(id).set(poll);
   return { ok: true, status: 200, poll };
@@ -143,7 +144,7 @@ async function listPolls(db) {
   const out = [];
   for (const p of polls.slice(0, 20)) {
     const tl = await tally(db, p);
-    out.push({ id: p.id, title: p.title, dir: p.dir, school: p.school, classes: p.classes, status: p.status, createdAt: p.createdAt, sentAt: p.sentAt || 0, sent: tl.sent, voted: tl.voted, cands: p.cands.map((c) => ({ i: c.i, n: c.n, c: c.c, votes: tl.counts[c.i] || 0 })) });
+    out.push({ id: p.id, title: p.title, dir: p.dir, school: p.school, classes: p.classes, status: p.status, web: !!p.web, createdAt: p.createdAt, sentAt: p.sentAt || 0, sent: tl.sent, voted: tl.voted, cands: p.cands.map((c) => ({ i: c.i, n: c.n, c: c.c, votes: tl.counts[c.i] || 0 })) });
   }
   return out;
 }
@@ -165,4 +166,53 @@ async function removePoll(db, id) {
   return { ok: true, status: 200 };
 }
 
-module.exports = { createPoll, sendPoll, castVote, tally, listPolls, setStatus, removePoll, eligible, classMatch, ballotKey, normClass, nameKey, keyboard };
+/* ===== Saytdan onlayn ovoz berish =====
+ * Admin saylovga «Saytda ovoz berishni ochish» ni bossa (poll.web = true), saytdagi #/ovoz sahifasida «Ovoz berish» tugmasi chiqadi.
+ * Tugma botga t.me/<bot>?start=ov_<saylov> bilan olib boradi; bot Telegramga ulangan raqam bo'yicha shu odamga tegishli
+ * o'quvchilarni topib, har biriga BIR bulletin yuboradi (qolgan qoidalar avvalgidek: bir o'quvchi — bir ovoz). */
+async function setWeb(db, id, on) {
+  const ref = db.collection('kg_polls').doc(String(id || ''));
+  const s = await ref.get();
+  if (!s.exists) return { ok: false, status: 404, error: 'topilmadi' };
+  await ref.update({ web: !!on, webAt: on ? Date.now() : 0 });
+  return { ok: true, status: 200 };
+}
+/* Ochiq sahifa uchun: faqat ochiq va saytdan ruxsat berilgan saylovlar; nomzod ismlari va shaxsiy ma'lumot qaytarilmaydi */
+async function publicOpen(db) {
+  const snap = await db.collection('kg_polls').where('status', '==', 'open').get();
+  const out = [];
+  snap.forEach((d) => { const p = d.data(); if (p && p.web) out.push({ id: p.id, title: p.title, dir: p.dir || '', school: p.school || '', n: (p.cands || []).length }); });
+  out.sort((a, b) => (a.title < b.title ? -1 : 1));
+  return out;
+}
+/* Botda «ov_<saylov>» bilan kirgan odam uchun bulletenlar. deps: { db, tgApi, t, normLang }, chatId — shu Telegram chat */
+async function webStart(deps, pollId, chatId, roster, lang) {
+  const { db, tgApi, t, normLang } = deps;
+  const ps = await db.collection('kg_polls').doc(String(pollId || '')).get();
+  if (!ps.exists) return { status: 'closed' };
+  const poll = ps.data();
+  if (poll.status !== 'open' || !poll.web) return { status: 'closed' };
+  const lq = await db.collection('telegram_links').where('chatId', '==', chatId).limit(5).get();
+  const phones = {}; lq.docs.forEach((d) => { phones[d.id] = 1; });
+  if (!lq.docs.length) return { status: 'nolink' };
+  const mineAll = (roster || []).filter((s) => s && s.name && phones[normPhone(s.phone)]);
+  if (!mineAll.length) return { status: 'nostudent' };
+  const mine = eligible(roster, poll).filter((v) => phones[v.phone]);
+  if (!mine.length) return { status: 'noclass' };
+  lang = normLang(lang);
+  const res = { status: 'ok', sent: 0, already: 0, failed: 0 };
+  for (const v of mine) {
+    const bref = db.collection('kg_ballots').doc(poll.id + '_' + v.k);
+    const bs = await bref.get();
+    if (bs.exists && bs.data().voted) { res.already++; continue; }
+    const who = v.name + (v.cls ? ', ' + t(lang, 'cls_sfx', { c: v.cls }) : '');
+    const r = await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: t(lang, 'kv_ask', { title: esc(poll.title), who: esc(who) }), reply_markup: keyboard(poll, v.k) });
+    if (r && r.ok) {
+      await bref.set({ pollId: poll.id, vk: v.k, name: v.name, cls: v.cls, phone: v.phone, chatId, sentAt: Date.now(), voted: false, via: 'web' }, { merge: true });
+      res.sent++;
+    } else res.failed++;
+  }
+  return res;
+}
+
+module.exports = { setWeb, publicOpen, webStart, createPoll, sendPoll, castVote, tally, listPolls, setStatus, removePoll, eligible, classMatch, ballotKey, normClass, nameKey, keyboard };
