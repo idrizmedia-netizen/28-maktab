@@ -42,7 +42,7 @@ async function linkByChat(chatId) {
 }
 async function setLang(chatId, lang) {
   lang = normLang(lang);
-  await db().collection('tg_chats').doc(String(chatId)).set({ lang, at: Date.now() });
+  await db().collection('tg_chats').doc(String(chatId)).set({ lang, at: Date.now() }, { merge: true });
   try {
     const q = await db().collection('telegram_links').where('chatId', '==', chatId).limit(5).get();
     for (const d of q.docs) await d.ref.update({ lang });
@@ -64,6 +64,25 @@ async function startFlow(chatId, userId, lang) {
   else await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'welcome_phone'), reply_markup: contactMarkup(lang) });
 }
 
+/* Saytdagi «Ovoz berish» tugmasi: t.me/<bot>?start=ov_<saylov>. Kirish bosqichlari (til, obuna, raqam) tugagach davom ettiriladi */
+async function resumeVote(chatId, lang) {
+  let rec = null;
+  try { const s = await db().collection('tg_chats').doc(String(chatId)).get(); rec = s.exists ? s.data() : null; } catch (e) { rec = null; }
+  const pid = rec && String(rec.pendPoll || '');
+  if (!pid || !rec.pendAt || Date.now() - rec.pendAt > 24 * 3600 * 1000) return false;
+  try { await db().collection('tg_chats').doc(String(chatId)).set({ pendPoll: '', pendAt: 0 }, { merge: true }); } catch (e) { /* muhim emas */ }
+  const rs = await db().collection('adminonly').doc('roster').get();
+  const students = (rs.exists && rs.data() && rs.data().data && Array.isArray(rs.data().data.students)) ? rs.data().data.students : [];
+  const r = await VOTE.webStart({ db: db(), tgApi, t, normLang }, pid, chatId, students, lang);
+  if (r.status === 'ok') {
+    if (!r.sent && r.already) await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'kv_web_all_done') });
+    else if (r.already) await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'kv_web_some_done', { n: r.already }) });
+    else if (!r.sent) await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'kv_denied') });
+  } else if (r.status === 'nolink') await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'welcome_phone'), reply_markup: contactMarkup(lang) });
+  else await tgApi('sendMessage', { chat_id: chatId, text: t(lang, r.status === 'nostudent' ? 'kv_web_nostudent' : r.status === 'noclass' ? 'kv_web_noclass' : 'kv_web_closed') });
+  return true;
+}
+
 /**
  * "✅ Tanishdim" tugmasi bosilganda: notify_log yozuviga ackAt qo'shadi va
  * faollik jurnaliga yozadi. Tugma ma'lumoti: 'ack|<notify_log id>' (yangi)
@@ -79,7 +98,7 @@ async function handleCallback(cq) {
     await answer(t(lang, 'lang_set'));
     let linked = null;
     try { linked = await linkByChat(chatId); } catch (e) { console.error('telegram_links tekshiruvi xato:', e); }
-    if (linked) await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'ready'), reply_markup: { remove_keyboard: true } });
+    if (linked) { await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'ready'), reply_markup: { remove_keyboard: true } }); await resumeVote(chatId, lang); }
     else await startFlow(chatId, cq.from && cq.from.id, lang);
     return;
   }
@@ -93,7 +112,7 @@ async function handleCallback(cq) {
     try { linked = !!(await linkByChat(chatId)); }
     catch (e) { console.error('telegram_links tekshiruvi xato:', e); }
     if (!linked) await tgApi('sendMessage', { chat_id: chatId, text: t(chatLang, 'sub_ok_phone'), reply_markup: contactMarkup(chatLang) });
-    else await tgApi('sendMessage', { chat_id: chatId, text: t(chatLang, 'ready'), reply_markup: { remove_keyboard: true } });
+    else { await tgApi('sendMessage', { chat_id: chatId, text: t(chatLang, 'ready'), reply_markup: { remove_keyboard: true } }); await resumeVote(chatId, chatLang); }
     return;
   }
   /* Sinf bo'yicha taklifnoma (studiya): 'iv|<belgi>' = «Ko'rdim», 'ivy|' = «Kelaman», 'ivn|' = «Kela olmayman» (api/seen.js: iv_send) */
@@ -217,6 +236,7 @@ module.exports = async (req, res) => {
         const ch = await reqChannel();
         if (await isSubscribed(ch, msg.from && msg.from.id)) {
           await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'linked_ok') + '\n\n' + t(lang, 'ready'), reply_markup: { remove_keyboard: true } });
+          await resumeVote(chatId, lang);
         } else {
           await tgApi('sendMessage', { chat_id: chatId, text: t(lang, 'linked_sub', { ch }), reply_markup: subMarkup(ch, lang) });
         }
@@ -230,7 +250,14 @@ module.exports = async (req, res) => {
     const cmd = text.split(/[\s@]/)[0].toLowerCase();
     if (cmd === '/start') {
       const chosen = await getLang(chatId);
+      const pm = /^ov_([A-Za-z0-9_\-]{3,40})$/.exec(String(text.trim().split(/\s+/)[1] || ''));   // saytdagi «Ovoz berish» havolasi
+      if (pm) await db().collection('tg_chats').doc(String(chatId)).set({ pendPoll: pm[1], pendAt: Date.now() }, { merge: true });
       if (!chosen) await tgApi('sendMessage', { chat_id: chatId, text: t('uz', 'choose_lang'), reply_markup: langMarkup() });
+      else if (pm && (await linkByChat(chatId))) {
+        const ch = await reqChannel();
+        if (!(await isSubscribed(ch, msg.from && msg.from.id))) await tgApi('sendMessage', { chat_id: chatId, text: t(chosen, 'welcome_sub', { ch }), reply_markup: subMarkup(ch, chosen) });
+        else await resumeVote(chatId, chosen);
+      }
       else await startFlow(chatId, msg.from && msg.from.id, chosen);
     } else if (cmd === '/til' || cmd === '/lang') {
       await tgApi('sendMessage', { chat_id: chatId, text: t('uz', 'choose_lang'), reply_markup: langMarkup() });
