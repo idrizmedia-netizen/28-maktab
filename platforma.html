@@ -4188,7 +4188,8 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgSave(){ KG.S.u=Date.now(); try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} clearTimeout(KG._t); KG._t=setTimeout(kgPush,1500); }
   function kgPush(){
     if(!db||!curUser||!newsAllowed()){ kgSync('Ma‘lumot faqat shu qurilmada saqlanmoqda (bulutga yozish uchun to‘liq admin kerak).'); return; }
-    db.collection('adminonly').doc('kengash').set({data:KG.S,updatedAt:KG.S.u}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(e){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'+(e&&e.code?' (sabab: '+e.code+')':'')); });
+    var clean; try{ clean=JSON.parse(JSON.stringify(KG.S)); }catch(e){ clean=KG.S; }
+    db.collection('adminonly').doc('kengash').set({data:clean,updatedAt:KG.S.u||Date.now()}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(e){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'+(e&&e.code?' (sabab: '+e.code+')':'')); });
   }
   function kgPull(){
     if(!db||!curUser) return;
@@ -4361,7 +4362,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     if(a==='vwin'){ if(!p) return; var top=p.cands.slice().sort(function(x,y){ return y.votes-x.votes; }), w=top[0]; if(!w||!w.votes) return kgMsg('Hali ovoz yo‘q','err');
       if(top[1]&&top[1].votes===w.votes) return kgMsg('Birinchi o‘rinda ovozlar teng: g‘olibni qo‘lda kiriting','err');
       var di=-1; KG.S.dirs.forEach(function(d,i){ if(d[1]===p.dir) di=i; }); if(di<0) return kgMsg('Yo‘nalish topilmadi','err');
-      var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n?old.ph:'')}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
+      var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n&&old.ph?old.ph:'')}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
     if(a==='vdel'&&!confirm('Saylov va barcha ovozlar o‘chiriladi. Davom etasizmi?')) return;
     if(a==='vsend'||a==='vresend'){ if(!confirm('Bulletenlar o‘quvchilarning Telegramiga hozir yuboriladi. Davom etasizmi?')) return; }
     var body={act:a==='vsend'||a==='vresend'?'kg_poll_send':a==='vdel'?'kg_poll_delete':'kg_poll_close',id:id};
