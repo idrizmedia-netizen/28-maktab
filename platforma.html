@@ -4188,13 +4188,14 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgSave(){ KG.S.u=Date.now(); try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} clearTimeout(KG._t); KG._t=setTimeout(kgPush,1500); }
   function kgPush(){
     if(!db||!curUser||!newsAllowed()){ kgSync('Ma‘lumot faqat shu qurilmada saqlanmoqda (bulutga yozish uchun to‘liq admin kerak).'); return; }
-    var clean; try{ clean=JSON.parse(JSON.stringify(KG.S)); }catch(e){ clean=KG.S; }
-    db.collection('adminonly').doc('kengash').set({data:clean,updatedAt:KG.S.u||Date.now()}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(e){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'+(e&&e.code?' (sabab: '+e.code+')':'')); });
+    /* Firestore ichma-ich massivni (dirs: [[belgi,nom],...]) qabul qilmaydi, shuning uchun matn (JSON) sifatida saqlanadi */
+    var js=JSON.stringify(KG.S);
+    db.collection('adminonly').doc('kengash').set({json:js,updatedAt:KG.S.u||Date.now()}).then(function(){ kgSync('☁️ Bulutga saqlandi: hamma qurilmada bir xil.'); }).catch(function(e){ kgSync('Bulutga yozib bo‘lmadi, ma‘lumot shu qurilmada saqlanmoqda.'+(e&&e.code?' (sabab: '+e.code+')':'')); });
   }
   function kgPull(){
     if(!db||!curUser) return;
     db.collection('adminonly').doc('kengash').get().then(function(d){
-      var c=d.exists?d.data():null, cs=c&&kgNorm(c.data);
+      var c=d.exists?d.data():null, cs=null; if(c){ try{ cs=kgNorm(c.json?JSON.parse(c.json):c.data); }catch(e){ cs=null; } }
       if(cs&&(cs.u||0)>(KG.S.u||0)){ KG.S=cs; try{ lset(KG_KEY,JSON.stringify(KG.S)); }catch(e){} kgRender(); kgSync('☁️ Bulutdagi yangi ma‘lumot yuklandi.'); }
       else if(!cs||(KG.S.u||0)>(cs.u||0)){ if(KG.S.u) kgPush(); }
       else kgSync('☁️ Bulut bilan bir xil.');
