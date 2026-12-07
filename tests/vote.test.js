@@ -123,3 +123,104 @@ test('API: faqat owner/full saylov boshqaradi; ro\'yxat jami ovozlarni ko\'rsata
   r = await S.call(seen, { headers: H, body: { act: 'kg_poll_delete', id } });
   assert.equal(S.state.db.count('kg_polls'), 0); assert.equal(S.state.db.count('kg_ballots'), 0);
 });
+
+/* ===== Saytdan onlayn ovoz berish ===== */
+const WEB_ROSTER = [
+  { name: 'Ali Valiyev', cls: '9-A', phone: '+998901112233' },
+  { name: 'Laylo Valiyeva', cls: '10-A', phone: '+998901112233' },     // aka-uka: bitta raqam, ikki o'quvchi
+  { name: 'Sora Karimova', cls: '5-A', phone: '+998901112233' },       // saylovga huquqi yo'q sinf
+  { name: 'Begona Odam', cls: '9-A', phone: '+998909999999' },
+];
+
+test('saytdan ovoz: ruxsat berilmaguncha ochiq ro\'yxatda chiqmaydi, ruxsatdan keyin faqat umumiy ma\'lumot chiqadi', async () => {
+  S.reset(seed());
+  const p = await mkPoll();
+  assert.equal(p.web, false);
+  assert.deepEqual(await VOTE.publicOpen(S.state.db), []);
+  assert.equal((await VOTE.setWeb(S.state.db, 'yoq', true)).ok, false);
+  await VOTE.setWeb(S.state.db, p.id, true);
+  const pub = await VOTE.publicOpen(S.state.db);
+  assert.equal(pub.length, 1);
+  assert.deepEqual(Object.keys(pub[0]).sort(), ['dir', 'id', 'n', 'school', 'title']);
+  await VOTE.setStatus(S.state.db, p.id, 'closed');
+  assert.deepEqual(await VOTE.publicOpen(S.state.db), [], 'yopilgan saylov ko\'rinmaydi');
+});
+
+test('webStart: ruxsatsiz saylovda bulletin berilmaydi', async () => {
+  S.reset(seed());
+  const p = await mkPoll();
+  const r = await VOTE.webStart(deps(), p.id, 111, WEB_ROSTER, 'uz');
+  assert.equal(r.status, 'closed');
+  assert.equal(S.state.tg.length, 0);
+});
+
+test('webStart: raqamga tegishli huquqli o\'quvchilarga bittadan bulletin, huquqsiz sinf va begona o\'quvchi kirmaydi', async () => {
+  S.reset(seed());
+  const p = await mkPoll(); await VOTE.setWeb(S.state.db, p.id, true);
+  const r = await VOTE.webStart(deps(), p.id, 111, WEB_ROSTER, 'uz');
+  assert.equal(r.status, 'ok'); assert.equal(r.sent, 2);
+  const txt = S.state.tg.filter((x) => x.method === 'sendMessage').map((x) => x.payload.text).join('|');
+  assert.match(txt, /Ali Valiyev/); assert.match(txt, /Laylo Valiyeva/);
+  assert.doesNotMatch(txt, /Sora Karimova|Begona/);
+  // ovoz beramiz, keyin qayta kirsa: bulletin qayta berilmaydi
+  const tgm = S.state.tg.filter((x) => x.method === 'sendMessage')[0].payload;
+  const [, pid, idx, vk] = tgm.reply_markup.inline_keyboard[0][0].callback_data.split('|');
+  assert.equal((await VOTE.castVote(S.state.db, { pollId: pid, idx, vk, chatId: 111 })).status, 'ok');
+  S.state.tg.length = 0;
+  const r2 = await VOTE.webStart(deps(), p.id, 111, WEB_ROSTER, 'uz');
+  assert.equal(r2.sent, 1); assert.equal(r2.already, 1);
+});
+
+test('webStart: raqam bazada yo\'q yoki sinf mos emas bo\'lsa aniq holat qaytadi; ulanmagan chat rad etiladi', async () => {
+  S.reset(seed());
+  const p = await mkPoll(); await VOTE.setWeb(S.state.db, p.id, true);
+  assert.equal((await VOTE.webStart(deps(), p.id, 999, WEB_ROSTER, 'uz')).status, 'nolink');
+  assert.equal((await VOTE.webStart(deps(), p.id, 111, [{ name: 'Boshqa', cls: '9-A', phone: '+998900000000' }], 'uz')).status, 'nostudent');
+  assert.equal((await VOTE.webStart(deps(), p.id, 555, WEB_ROSTER.concat([{ name: 'Sora Karimova', cls: '5-A', phone: '+998901112255' }]), 'ru')).status, 'noclass');
+});
+
+test('saytdan ovoz: admin yoqadi/o\'chiradi, ochiq GET faqat ruxsat berilgan saylovni ko\'rsatadi', async () => {
+  S.reset(seed());
+  S.state.tgImpl = (m) => (m === 'getMe' ? { ok: true, result: { username: 'maktab28_bot' } } : { ok: true, result: { message_id: 1 } });
+  const tok = S.login('idrizmedia@gmail.com');
+  const p = await mkPoll();
+  const open = () => S.call(seen, { method: 'GET', query: { open: '1' } });
+  assert.deepEqual((await open()).body.polls, []);
+  const on = await S.call(seen, { headers: { authorization: 'Bearer ' + tok }, body: { act: 'kg_poll_web', id: p.id, on: true } });
+  assert.equal(on.status, 200);
+  const o = await open();
+  assert.equal(o.body.polls.length, 1); assert.equal(o.body.bot, 'maktab28_bot');
+  // oddiy foydalanuvchi (admin emas) yoqa olmaydi
+  const bad = await S.call(seen, { body: { act: 'kg_poll_web', id: p.id, on: false } });
+  assert.equal(bad.status, 401);
+  await S.call(seen, { headers: { authorization: 'Bearer ' + tok }, body: { act: 'kg_poll_web', id: p.id, on: false } });
+  assert.deepEqual((await open()).body.polls, []);
+});
+
+test('bot: /start ov_<saylov> — til, raqam ulash bosqichlaridan keyin bulletin keladi (saytdan ovoz)', async () => {
+  S.reset({ adminonly: { roster: { data: { students: WEB_ROSTER } } } });
+  const p = await mkPoll(); await VOTE.setWeb(S.state.db, p.id, true);
+  const msg = (o) => ({ body: { message: Object.assign({ chat: { id: 111 }, from: { id: 111 } }, o) } });
+  await S.call(webhook, msg({ text: '/start ov_' + p.id }));
+  assert.equal(S.state.db.peek('tg_chats', '111').pendPoll, p.id);
+  await S.call(webhook, { body: { callback_query: { id: 'q', data: 'lang|uz', from: { id: 111 }, message: { message_id: 9, chat: { id: 111 } } } } });
+  assert.equal(S.state.db.peek('tg_chats', '111').pendPoll, p.id, 'til tanlash kutilayotgan saylovni o\'chirmaydi');
+  S.state.tg.length = 0;
+  await S.call(webhook, msg({ contact: { phone_number: '+998 90 111 22 33', user_id: 111 } }));
+  const ballots = S.state.tg.filter((x) => x.method === 'sendMessage' && x.payload.reply_markup && x.payload.reply_markup.inline_keyboard);
+  assert.equal(ballots.length, 2);
+  assert.equal(S.state.db.peek('tg_chats', '111').pendPoll, '');
+});
+
+test('bot: ulangan foydalanuvchi /start ov_<saylov> bosganda darrov bulletin oladi; yopiq saylovda xabar', async () => {
+  S.reset({ telegram_links: { '998901112233': { chatId: 111, lang: 'uz' } }, tg_chats: { 111: { lang: 'uz' } }, adminonly: { roster: { data: { students: WEB_ROSTER } } } });
+  const p = await mkPoll();
+  const msg = (o) => ({ body: { message: Object.assign({ chat: { id: 111 }, from: { id: 111 } }, o) } });
+  await S.call(webhook, msg({ text: '/start ov_' + p.id }));
+  assert.equal(S.state.tg.filter((x) => x.payload.reply_markup && x.payload.reply_markup.inline_keyboard).length, 0, 'ruxsat berilmagan: bulletin yo\'q');
+  assert.match(S.state.tg[S.state.tg.length - 1].payload.text, /yopiq/);
+  await VOTE.setWeb(S.state.db, p.id, true);
+  S.state.tg.length = 0;
+  await S.call(webhook, msg({ text: '/start ov_' + p.id }));
+  assert.equal(S.state.tg.filter((x) => x.payload.reply_markup && x.payload.reply_markup.inline_keyboard).length, 2);
+});
