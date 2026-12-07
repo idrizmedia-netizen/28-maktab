@@ -4244,7 +4244,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     var h='<div class="hint">Har bir maktab va yo‘nalish uchun saylangan o‘quvchini kiriting: ism, sinf va ovoz soni.</div><div class="kg-grid">';
     S.schools.forEach(function(s,si){ h+='<div class="kg-card"><div class="kg-bar" style="margin:0 0 6px"><b>🏫 '+esc(s.n)+'</b><span class="chip" id="kgch'+si+'">'+kgNElected(s)+'/'+S.dirs.length+' saylangan</span></div>';
       S.dirs.forEach(function(d,i){ var e=(s.e&&s.e[i])||{}, k=si+'|'+i;
-        h+='<div class="kg-dir" style="margin-top:8px">'+esc(d[0])+' '+esc(d[1])+'</div><input class="inp" data-kgen="'+k+'|name" placeholder="Saylangan o‘quvchi" value="'+esc(e.name)+'"><div class="kg-bar" style="margin:6px 0 0"><button type="button" class="btn line sm" data-kga="eph" data-kgp="'+k+'">'+(e.ph?'📷 Suratni almashtirish':'📷 Surat qo‘shish')+'</button>'+(e.ph?'<img src="'+e.ph+'" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><button type="button" class="btn line sm" data-kga="ephx" data-kgp="'+k+'">✕</button>':'')+'</div><div class="kg-two"><input class="inp" data-kgen="'+k+'|cls" placeholder="sinf" value="'+esc(e.cls)+'"><input class="inp" type="number" min="0" inputmode="numeric" data-kgen="'+k+'|votes" placeholder="ovoz" value="'+esc(e.votes)+'"></div>'; });
+        h+='<div class="kg-dir" style="margin-top:8px">'+esc(d[0])+' '+esc(d[1])+'</div><input class="inp" data-kgen="'+k+'|name" placeholder="Saylangan o‘quvchi" value="'+esc(e.name)+'"><div class="kg-bar" style="margin:6px 0 0">'+(e.ph&&!e.lg?'<img src="'+e.ph+'" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover">':'<img src="logo-28.svg" alt="" style="width:40px;height:40px">')+'<button type="button" class="btn '+(e.ph&&!e.lg?'':'line ')+'sm" data-kga="eph" data-kgp="'+k+'">'+(e.ph?(e.lg?'🖼 Suratni tanlash':'📷 Suratni almashtirish'):'📷 Surat qo‘shish')+'</button><button type="button" class="btn '+(e.ph&&!e.lg?'line ':'')+'sm" data-kga="elg" data-kgp="'+k+'">🏫 Maktab logosi'+(e.ph&&!e.lg?'':' ✓')+'</button></div>'; });
       h+='</div>'; });
     h+='</div><input type="file" id="kgPh" accept="image/*" hidden>';
     h+='<div class="kg-card"><b>🌐 Maktab saytida e‘lon qilish</b><div class="hint">Tanlangan maktab ('+esc(kgSc().n)+') saylanganlari saytda «O‘quvchilar kengashi» sahifasida suratlari bilan chiqadi. Ism va surat hamma uchun ochiq bo‘ladi: o‘quvchi va ota-onasining roziligi bo‘lsin. Maktabni yuqoridagi «Maktablar» bo‘limidan tanlang.</div><div class="kg-bar"><button type="button" class="btn sm" data-kga="pub">🌐 Saytda e‘lon qilish / yangilash</button><button type="button" class="btn line sm" data-kga="unpub">Saytdan olib tashlash</button></div></div>'+
@@ -4310,13 +4310,13 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgPhoto(file,key){
     var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){ var s=Math.min(im.width,im.height), c=document.createElement('canvas'); c.width=c.height=240;
       c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);
-      var q=key.split('|'), sc=KG.S.schools[+q[0]]; if(!sc.e) sc.e={}; var ee=sc.e[+q[1]]||(sc.e[+q[1]]={}); ee.ph=c.toDataURL('image/jpeg',.75); kgSave(); kgRender(); }; im.src=fr.result; };
+      var q=key.split('|'), sc=KG.S.schools[+q[0]]; if(!sc.e) sc.e={}; var ee=sc.e[+q[1]]||(sc.e[+q[1]]={}); ee.ph=c.toDataURL('image/jpeg',.75); ee.lg=false; kgSave(); kgRender(); }; im.src=fr.result; };
     fr.readAsDataURL(file);
   }
   function kgPublish(off){
     if(!db||!curUser||!newsAllowed()) return kgMsg('Saytda e‘lon qilish uchun to‘liq admin sifatida kiring','err');
     var s=kgSc(), items=[];
-    KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); if(e) items.push({ic:d[0],dir:d[1],n:e[1].name.trim(),c:e[1].cls||e[0]||'',v:e[1].votes||'',ph:e[1].ph||''}); });
+    KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); if(e) items.push({ic:d[0],dir:d[1],n:e[1].name.trim(),c:e[1].cls||e[0]||'',v:e[1].votes||'',ph:(e[1].lg?'':e[1].ph)||''}); });
     if(off){ if(!confirm('Kengash sahifasi saytdan olib tashlansinmi?')) return;
       return db.collection('publicinfo').doc('kengash').set({published:false,items:[],updatedAt:Date.now()}).then(function(){ kgMsg('Saytdan olib tashlandi','ok'); },function(){ kgMsg('Bajarib bo‘lmadi','err'); }); }
     if(!items.length) return kgMsg('Avval saylanganlarni kiriting','err');
@@ -4326,7 +4326,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   }
   function kgCerts(){
     var s=kgSc(), ws=[], yr=egYearDefault();
-    KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); if(e&&e[1].name.trim()) ws.push({r:'s',k:'council',n:e[1].name.trim(),c:e[1].cls||e[0]||'',ph:e[1].ph||'',ttl:'KENGASH A‘ZOSI',
+    KG.S.dirs.forEach(function(d,i){ var e=kgElected(s,i); if(e&&e[1].name.trim()) ws.push({r:'s',k:'council',n:e[1].name.trim(),c:e[1].cls||e[0]||'',ph:(e[1].lg?'':e[1].ph)||'',ttl:'KENGASH A‘ZOSI',
       why:'«'+d[1]+'» yo‘nalishi bo‘yicha '+s.n+' O‘quvchilar kengashi a’zosi etib saylangani uchun',lbl:'O‘QUVCHILAR KENGASHI  •  '+yr+' O‘QUV YILI'}); });
     if(!ws.length) return kgMsg('Avval saylanganlarni kiriting','err');
     if(!confirm(ws.length+' ta «Kengash a‘zosi» sertifikati tayyorlansinmi?')) return;
@@ -4363,7 +4363,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     if(a==='vwin'){ if(!p) return; var top=p.cands.slice().sort(function(x,y){ return y.votes-x.votes; }), w=top[0]; if(!w||!w.votes) return kgMsg('Hali ovoz yo‘q','err');
       if(top[1]&&top[1].votes===w.votes) return kgMsg('Birinchi o‘rinda ovozlar teng: g‘olibni qo‘lda kiriting','err');
       var di=-1; KG.S.dirs.forEach(function(d,i){ if(d[1]===p.dir) di=i; }); if(di<0) return kgMsg('Yo‘nalish topilmadi','err');
-      var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n&&old.ph?old.ph:'')}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
+      var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n&&old.ph?old.ph:''),lg:(old.name===w.n?!!old.lg:false)}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
     if(a==='vdel'&&!confirm('Saylov va barcha ovozlar o‘chiriladi. Davom etasizmi?')) return;
     if(a==='vsend'||a==='vresend'){ if(!confirm('Bulletenlar o‘quvchilarning Telegramiga hozir yuboriladi. Davom etasizmi?')) return; }
     var body={act:a==='vsend'||a==='vresend'?'kg_poll_send':a==='vdel'?'kg_poll_delete':'kg_poll_close',id:id};
@@ -4390,7 +4390,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       else if(a==='applyset'){ var d=$('#kgSd').value.split('\n').filter(function(l){ return l.trim(); }).map(function(l){ var p=l.split('|'); return p.length>1?[p[0].trim(),p.slice(1).join('|').trim()]:['',l.trim()]; }), c=$('#kgSc').value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
         if(d.length&&c.length){ S.dirs=d; S.classes=c; kgSave(); kgRender(); kgMsg('Saqlandi','ok'); } }
       else if(a==='eph'){ KG.phT=b.getAttribute('data-kgp'); $('#kgPh').click(); }
-      else if(a==='ephx'){ var q=b.getAttribute('data-kgp').split('|'), ee=S.schools[+q[0]].e&&S.schools[+q[0]].e[+q[1]]; if(ee){ delete ee.ph; kgSave(); kgRender(); } }
+      else if(a==='elg'){ var q2=b.getAttribute('data-kgp').split('|'), sc2=S.schools[+q2[0]]; if(!sc2.e) sc2.e={}; var e2=sc2.e[+q2[1]]||(sc2.e[+q2[1]]={}); e2.lg=true; kgSave(); kgRender(); }
       else if(a==='pub') kgPublish(false); else if(a==='unpub') kgPublish(true); else if(a==='certs') kgCerts();
       else if(a==='vnew') kgVoteNew();
       else if(a==='vfill'){ $('#kvCands').value=kgCandText(+$('#kvDir').value); }
