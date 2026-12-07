@@ -533,7 +533,7 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
   }
   function home(){
     var pin=news&&news.filter(function(n){return n.pinned})[0], rest=news?news.slice(0,3):[];
-    return '<section class="hero"><div class="wrap"><div><div class="eyebrow">TARBIYA · BILIM · KELAJAK</div><h1>28-maktabga<br>xush kelibsiz</h1><p>'+esc(SCHOOL.intro)+'</p><div class="btns"><a class="btn gold" href="#/yangiliklar">Yangiliklar</a><a class="btn line" href="#/aloqa">Aloqa</a><a class="btn kb" href="#/kabinet">👨‍👩‍👧 Ota-onalar kabineti</a><button type="button" class="btn line" data-install hidden data-install-btn>📲 Ilovani o\'rnatish</button></div></div><div class="emb-box"><svg viewBox="0 0 240 240" role="img" aria-label="28-maktab emblemasi"><use href="#emb"/></svg></div></div></section>'+homeIntro()+todayBlock()+
+    return '<section class="hero"><div class="wrap"><div><div class="eyebrow">TARBIYA · BILIM · KELAJAK</div><h1>28-maktabga<br>xush kelibsiz</h1><p>'+esc(SCHOOL.intro)+'</p><div class="btns"><a class="btn gold" href="#/yangiliklar">Yangiliklar</a><a class="btn line" href="#/aloqa">Aloqa</a><a class="btn kb" href="#/kabinet">👨‍👩‍👧 Ota-onalar kabineti</a><button type="button" class="btn line" data-install hidden data-install-btn>📲 Ilovani o\'rnatish</button></div></div><div class="emb-box"><svg viewBox="0 0 240 240" role="img" aria-label="28-maktab emblemasi"><use href="#emb"/></svg></div></div></section>'+homeIntro()+ovBanner()+todayBlock()+
       '<div class="wrap">'+(pin?'<a class="alert" href="/yangilik/'+esc(pin.id)+'"><div><span>Muhim e\'lon</span><br><b>'+esc(pin.title)+'</b></div></a>':'')+
       '<section class="blk"><div class="hd"><h2>So\'nggi yangiliklar</h2><a href="#/yangiliklar">Hammasi →</a></div>'+
       (news===null?SK:err?errBox():rest.length?'<div class="grid">'+rest.map(card).join('')+'</div>':empty("Hozircha yangilik yo'q","Tez orada maktab yangiliklari shu yerda paydo bo'ladi."))+'</section></div>';
@@ -588,10 +588,37 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
   function kengashPage(){
     var T='O‘quvchilar kengashi', st=secState(['kengash']); if(st==='load') return pageWrap(T,'',SK); if(st==='err') return '<div class="wrap">'+errBox()+'</div>';
     var o=SEC.kengash||{}, it=(o.published&&Array.isArray(o.items))?o.items.filter(function(x){return x&&x.n}):[];
-    if(!it.length) return pageWrap(T,'',empty('Ma’lumot tez orada qo‘shiladi','Saylangan o‘quvchilar hozircha e’lon qilinmagan.'));
+    ovLoad();
+    if(!it.length) return pageWrap(T,'',ovBtn()+empty('Ma’lumot tez orada qo‘shiladi','Saylangan o‘quvchilar hozircha e’lon qilinmagan.'));
     var sub=esc(o.school||'28-maktab')+(o.year?' · '+esc(o.year)+' o‘quv yili':'')+'. Maktab o‘quvchilari saylagan, jamoamiz yuzi bo‘lgan faol o‘quvchilar.';
-    return pageWrap(T,sub,'<div class="tm-grid">'+it.map(function(x){ var im=okImg(x.ph);
+    return pageWrap(T,sub,ovBtn()+'<div class="tm-grid">'+it.map(function(x){ var im=okImg(x.ph);
       return '<div class="tm-card kg-card"><div class="tm-ph">'+(im?'<img src="'+im+'" alt="'+esc(x.n)+'" loading="lazy">':'<img src="logo-28.svg" alt="28-maktab" style="width:62%;height:62%;object-fit:contain">')+'</div><b>'+esc(x.n)+'</b><span>'+(x.c?esc(x.c)+(/sinf/i.test(x.c)?'':'-sinf'):'')+'</span><i class="kg-dir">'+esc((x.ic||'')+' '+(x.dir||''))+'</i></div>'; }).join('')+'</div>');
+  }
+  /* ====== Onlayn ovoz berish (kengash saylovi): admin platformada saylovga «Saytda ovoz berishni ochish» ni bossagina tugma chiqadi.
+     Server: GET /api/seen?open=1. Tugma botga t.me/<bot>?start=ov_<saylov> bilan olib boradi; ota-onalar kabinetiga aloqasi yo'q. ====== */
+  var OV={st:'',at:0,bot:'',polls:[]};
+  function ovLoad(){
+    if(OV.st==='load'||((OV.st==='ok'||OV.st==='err')&&Date.now()-OV.at<20000)) return;
+    var prev=JSON.stringify(OV.polls)+OV.bot; OV.st='load';
+    fetch('/api/seen?open=1',{cache:'no-store'}).then(function(r){ return r.ok?r.json():Promise.reject() }).then(function(j){
+      OV.polls=(j&&j.ok&&Array.isArray(j.polls))?j.polls:[]; OV.bot=String((j&&j.bot)||''); OV.st='ok'; OV.at=Date.now();
+      var h=location.hash.replace(/^#\/?/,'').split('/')[0]||'home';
+      if((h==='home'||h==='kengash'||h==='ovoz')&&(prev!==JSON.stringify(OV.polls)+OV.bot||h==='ovoz')) route();
+    }).catch(function(){ OV.st='err'; OV.at=Date.now(); var h=location.hash.replace(/^#\/?/,'').split('/')[0]; if(h==='ovoz') route(); });
+  }
+  function ovLink(p){ return 'https://t.me/'+encodeURIComponent(OV.bot)+'?start=ov_'+encodeURIComponent(p.id); }
+  function ovOpen(){ return OV.st==='ok'&&OV.bot&&OV.polls.length>0; }
+  function ovBanner(){ ovLoad(); return ovOpen()?'<div class="wrap"><a class="alert" href="#/ovoz"><div><span>Saylov</span><br><b>🗳 O‘quvchilar kengashi saylovi: ovoz berish ochiq</b></div></a></div>':''; }
+  function ovBtn(){ return ovOpen()?'<p style="margin:0 0 16px"><a class="btn gold" href="#/ovoz">🗳 Ovoz berish</a></p>':''; }
+  function ovozPage(){
+    var T='Onlayn ovoz berish'; ovLoad();
+    if(OV.st==='load'||OV.st==='') return pageWrap(T,'',SK);
+    if(OV.st==='err') return '<div class="wrap">'+errBox()+'</div>';
+    if(!ovOpen()) return pageWrap(T,'',empty('Hozir ovoz berish jarayoni yo‘q','Saylov ochilganda «Ovoz berish» tugmasi shu yerda va bosh sahifada paydo bo‘ladi.')+'<p style="text-align:center"><a class="btn out" href="#/">← Bosh sahifaga</a></p>');
+    var cards=OV.polls.map(function(p){ return '<div class="vf-box vf-ok" style="margin:0 0 14px"><h2 style="margin:0 0 6px">'+esc(p.title)+'</h2><p style="margin:0 0 12px">'+(p.school?esc(p.school)+'. ':'')+'Nomzodlar soni: <b>'+esc(p.n)+'</b></p><a class="btn gold" href="'+esc(ovLink(p))+'" target="_blank" rel="noopener">🗳 Ovoz berish</a></div>'; }).join('');
+    return pageWrap(T,'28-maktab o‘quvchilar kengashi saylovida Telegram bot orqali ovoz bering.',cards+
+      '<div class="vf-box" style="text-align:left"><h2 style="margin:0 0 8px">Qanday ovoz beriladi?</h2><ol style="margin:0;padding-left:20px;line-height:1.7"><li>«Ovoz berish» tugmasini bosing, Telegramda botda <b>Start</b> ni bosing.</li><li>Tilni tanlang, kanalga obuna bo‘ling va telefon raqamingizni ulashing. Raqam <b>o‘quvchining maktabda ro‘yxatdan o‘tgan raqami</b> (yoki ota-onasining raqami) bo‘lishi kerak.</li><li>Botdan kelgan bulletenda nomzodni tanlang.</li></ol><p style="margin:12px 0 0"><b>Bir o‘quvchi — bir ovoz.</b> Ovozni keyin o‘zgartirib bo‘lmaydi. Kim kimga ovoz bergani hech kimga ko‘rsatilmaydi.</p></div>'+
+      '<p style="text-align:center;margin-top:16px"><a class="btn out" href="#/">← Bosh sahifaga</a></p>');
   }
   /* ====== Hujjat haqiqiyligini tekshirish: sertifikat/yorliqdagi QR -> #/tekshirish/<belgi> ====== */
   var VF={t:'',st:'',doc:null};
@@ -1035,15 +1062,15 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     if(r==='yangilik'&&p[1]){ location.replace('/yangilik/'+encodeURIComponent(decodeURIComponent(p[1]))); return }
     document.title='28-maktab · Tarbiya, bilim, kelajak';
     if(r!=='kabinet'&&KB.step!=='phone') kbReset(false);
-    var key={yangiliklar:'news',tadbirlar:'news',yutuqlar:'news',jamoa:'about',kengash:'about',maktab:'about',direktor:'about',qadriyatlar:'about',vakansiya:'about',qabul:'adm',talim:'edu',jadval:'schedule',galereya:'gallery',aloqa:'contact'}[r]||(r==='xodim'?'':'home');
+    var key={yangiliklar:'news',tadbirlar:'news',yutuqlar:'news',jamoa:'about',kengash:'about',ovoz:'about',maktab:'about',direktor:'about',qadriyatlar:'about',vakansiya:'about',qabul:'adm',talim:'edu',jadval:'schedule',galereya:'gallery',aloqa:'contact'}[r]||(r==='xodim'?'':'home');
     Array.prototype.forEach.call(document.querySelectorAll('nav.m a[data-r]'),function(a){ if(a.dataset.r===key) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
     var SD={kengash:['kengash'],jamoa:['team'],maktab:['pages'],direktor:['pages','team'],qadriyatlar:['pages'],vakansiya:['pages'],qabul:['pages'],talim:['pages'],yutuqlar:['achievements'],tadbirlar:['events'],jadval:['bellsets','lessons','bells','timetables','breaks','subs']};
     function draw(){
-      var html= r==='kabinet'?kabinet(): r==='shartlar'?legal('Foydalanish shartlari',SCHOOL.terms||DEF_TERMS): r==='maxfiylik'?legal('Maxfiylik siyosati',SCHOOL.privacy||DEF_PRIV): r==='xodim'?staffPage(): r==='yangiliklar'?list(): r==='tadbirlar'?events(): r==='maktab'?infoPage('about'): r==='direktor'?infoPage('director'): r==='qadriyatlar'?infoPage('values'): r==='vakansiya'?infoPage('jobs'): r==='qabul'?infoPage('adm'): r==='talim'?infoPage('edu'): r==='jamoa'?team(): r==='kengash'?kengashPage(): r==='tekshirish'?verifyPage(p[1]): r==='yutuqlar'?achievements(): r==='jadval'?schedule(): r==='galereya'?gallery(): r==='aloqa'?contact(): home();
+      var html= r==='kabinet'?kabinet(): r==='shartlar'?legal('Foydalanish shartlari',SCHOOL.terms||DEF_TERMS): r==='maxfiylik'?legal('Maxfiylik siyosati',SCHOOL.privacy||DEF_PRIV): r==='xodim'?staffPage(): r==='yangiliklar'?list(): r==='tadbirlar'?events(): r==='maktab'?infoPage('about'): r==='direktor'?infoPage('director'): r==='qadriyatlar'?infoPage('values'): r==='vakansiya'?infoPage('jobs'): r==='qabul'?infoPage('adm'): r==='talim'?infoPage('edu'): r==='jamoa'?team(): r==='kengash'?kengashPage(): r==='ovoz'?ovozPage(): r==='tekshirish'?verifyPage(p[1]): r==='yutuqlar'?achievements(): r==='jadval'?schedule(): r==='galereya'?gallery(): r==='aloqa'?contact(): home();
       app.innerHTML='<div class="view">'+newsTabs(r)+html+'</div>'; renderFooter(); applyStaff(); applyInstall(); if(r==='kabinet'){ var fi=document.getElementById(KB.step==='code'?'kbCode':'kbPhone'); if(fi&&!KB.busy) fi.focus(); kbTick() }
     }
     draw();
-    var tasks=[]; if(r==='home'){ tasks.push(secLoad('team')); tasks.push(secLoad('pages')); ['bellsets','lessons','breaks','subs'].forEach(function(n){ tasks.push(secLoad(n)) }); } if(SD[r]) SD[r].forEach(function(n){tasks.push(secLoad(n))}); else if(r!=='aloqa'&&r!=='tekshirish'&&r!=='xodim'&&r!=='shartlar'&&r!=='maxfiylik'&&r!=='kabinet'&&news===null) tasks.push(load());
+    var tasks=[]; if(r==='home'){ tasks.push(secLoad('team')); tasks.push(secLoad('pages')); ['bellsets','lessons','breaks','subs'].forEach(function(n){ tasks.push(secLoad(n)) }); } if(SD[r]) SD[r].forEach(function(n){tasks.push(secLoad(n))}); else if(r!=='aloqa'&&r!=='ovoz'&&r!=='tekshirish'&&r!=='xodim'&&r!=='shartlar'&&r!=='maxfiylik'&&r!=='kabinet'&&news===null) tasks.push(load());
     if(r==='tadbirlar'&&news===null) tasks.push(load());
     if(tasks.length) Promise.all(tasks).then(function(){ var again=location.hash.replace(/^#\/?/,'').split('/')[0]||'home'; if(again===r) draw(); });
   }
