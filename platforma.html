@@ -4344,7 +4344,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgViewVote(){
     var S=KG.S, s=kgSc(), dopt=S.dirs.map(function(d,i){ return '<option value=\"'+i+'\">'+esc(d[0]+' '+d[1])+'</option>'; }).join('');
     var nums={}; S.classes.forEach(function(c){ var m=/^\d+/.exec(c); if(m) nums[m[0]]=1; });
-    return '<div class=\"hint\">Bir yo‘nalish — bitta saylov. «Botga yuborish» bosilganda ovoz berish huquqi bor sinflardagi har bir o‘quvchining ro‘yxatdagi telefon raqamiga ulangan Telegramga nomzodlar tugmalari yuboriladi. <b>Bir o‘quvchi — bir ovoz</b>, ovozni o‘zgartirib bo‘lmaydi. Natijada faqat jami ovoz ko‘rinadi.</div>'+
+    return '<div class=\"hint\">Bir yo‘nalish — bitta saylov. «Botga yuborish» bosilganda ovoz berish huquqi bor sinflardagi har bir o‘quvchining ro‘yxatdagi telefon raqamiga ulangan Telegramga nomzodlar tugmalari yuboriladi. <b>Bir o‘quvchi — bir ovoz</b>, ovozni o‘zgartirib bo‘lmaydi. Natijada faqat jami ovoz ko‘rinadi.<br><b>Saytdan ovoz berish:</b> saylovda «🌐 Saytda ovoz berishni ochish» ni bossangiz, saytdagi <b>#/ovoz</b> sahifasida va bosh sahifada «Ovoz berish» tugmasi chiqadi; kim botga /start bosib, o‘z raqamini ulasa, bazadagi o‘quvchisi uchun bulletin oladi. Yopsangiz tugma o‘chadi.</div>'+
       '<div class=\"kg-card\"><b>Yangi saylov</b><div class=\"kg-form\"><div><label class=\"fl\" for=\"kvDir\">Yo‘nalish</label><select class=\"inp\" id=\"kvDir\">'+dopt+'</select></div><div><label class=\"fl\" for=\"kvCls\">Ovoz beradigan sinflar</label><input class=\"inp\" id=\"kvCls\" value=\"'+esc(Object.keys(nums).join(', '))+'\" placeholder=\"5, 6, 9-A\"></div></div>'+
       '<label class=\"fl\" for=\"kvCands\" style=\"margin-top:8px\">Nomzodlar (har qatorda: Ism familiya, sinf)</label><textarea class=\"inp\" id=\"kvCands\" rows=\"6\">'+esc(kgCandText(0))+'</textarea>'+
       '<div class=\"kg-bar\"><button type=\"button\" class=\"btn sm\" data-kga=\"vnew\">＋ Saylovni yaratish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vfill\">Nomzodlarni jadvaldan olish</button></div><div class=\"hint\">Sinflar: «9» — butun 9-parallel (9-A, 9-B…), «9-A» — faqat shu sinf.</div></div><div id=\"kgPolls\">'+kgPollsHTML()+'</div>';
@@ -4353,9 +4353,9 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
   function kgPollsHTML(){
     var P=KGV.polls; if(P===false) return '<p class=\"hint\">Saylovlarni faqat to‘liq admin boshqaradi.</p>'; if(!P) return '<p class=\"hint\">Yuklanmoqda…</p>'; if(!P.length) return '<p class=\"hint\">Hali saylov yaratilmagan.</p>';
     return P.map(function(p){ var mx=Math.max.apply(null,p.cands.map(function(c){ return c.votes; }).concat([1])), top=Math.max.apply(null,p.cands.map(function(c){ return c.votes; }).concat([0]));
-      return '<div class=\"kg-card\"><div class=\"kg-bar\" style=\"margin:0\"><b>'+esc(p.title)+'</b><span class=\"chip\">'+(p.status==='open'?'ochiq':'yopilgan')+'</span><span class=\"chip\">ovoz berdi: '+p.voted+' / '+p.sent+' (botga yuborilgan)</span></div>'+
+      return '<div class=\"kg-card\"><div class=\"kg-bar\" style=\"margin:0\"><b>'+esc(p.title)+'</b><span class=\"chip\">'+(p.status==='open'?'ochiq':'yopilgan')+'</span>'+(p.web&&p.status==='open'?'<span class=\"chip\">🌐 saytda ochiq</span>':'')+'<span class=\"chip\">ovoz berdi: '+p.voted+' / '+p.sent+' (botga yuborilgan)</span></div>'+
         p.cands.map(function(c){ return '<div style=\"margin:6px 0\"><div style=\"display:flex;justify-content:space-between;gap:8px\"><span>'+(c.votes&&c.votes===top?'🏆 ':'')+esc(c.n)+(c.c?' <span class=\"mut\">'+esc(c.c)+'</span>':'')+'</span><b>'+c.votes+'</b></div><div style=\"height:8px;background:var(--brand-soft);border-radius:6px\"><i style=\"display:block;height:8px;border-radius:6px;background:var(--brand);width:'+Math.round(100*c.votes/mx)+'%\"></i></div></div>'; }).join('')+
-        '<div class=\"kg-bar\">'+(p.status==='open'?'<button type=\"button\" class=\"btn sm\" data-kga=\"vsend\" data-kgp=\"'+esc(p.id)+'\">📨 Botga yuborish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vresend\" data-kgp=\"'+esc(p.id)+'\">🔁 Ovoz bermaganlarga qayta</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vclose\" data-kgp=\"'+esc(p.id)+'\">✅ Yopish</button>':'<button type=\"button\" class=\"btn line sm\" data-kga=\"vopen\" data-kgp=\"'+esc(p.id)+'\">Qayta ochish</button>')+
+        '<div class=\"kg-bar\">'+(p.status==='open'?(p.web?'<button type=\"button\" class=\"btn sm\" data-kga=\"vwebx\" data-kgp=\"'+esc(p.id)+'\">⛔ Saytdan ovoz berishni yopish</button>':'<button type=\"button\" class=\"btn sm\" data-kga=\"vweb\" data-kgp=\"'+esc(p.id)+'\">🌐 Saytda ovoz berishni ochish</button>')+'<button type=\"button\" class=\"btn line sm\" data-kga=\"vsend\" data-kgp=\"'+esc(p.id)+'\">📨 Botga yuborish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vresend\" data-kgp=\"'+esc(p.id)+'\">🔁 Ovoz bermaganlarga qayta</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vclose\" data-kgp=\"'+esc(p.id)+'\">✅ Yopish</button>':'<button type=\"button\" class=\"btn line sm\" data-kga=\"vopen\" data-kgp=\"'+esc(p.id)+'\">Qayta ochish</button>')+
         '<button type=\"button\" class=\"btn line sm\" data-kga=\"vwin\" data-kgp=\"'+esc(p.id)+'\">🏆 G‘olibni «Saylanganlar»ga qo‘yish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vdel\" data-kgp=\"'+esc(p.id)+'\">🗑</button></div></div>'; }).join('');
   }
   function kgVoteAct(a,id){
@@ -4364,6 +4364,13 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(top[1]&&top[1].votes===w.votes) return kgMsg('Birinchi o‘rinda ovozlar teng: g‘olibni qo‘lda kiriting','err');
       var di=-1; KG.S.dirs.forEach(function(d,i){ if(d[1]===p.dir) di=i; }); if(di<0) return kgMsg('Yo‘nalish topilmadi','err');
       var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n&&old.ph?old.ph:''),lg:(old.name===w.n?!!old.lg:false)}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
+    if(a==='vweb'||a==='vwebx'){
+      if(a==='vweb'&&!confirm('Saytdagi «Ovoz berish» tugmasi yoqiladi: botga ulangan va bazada raqami bor har bir kishi o‘z o‘quvchisi nomidan ovoz bera oladi. Davom etasizmi?')) return;
+      kgMsg('Bajarilmoqda…'); kgApi({act:'kg_poll_web',id:id,on:a==='vweb'}).then(function(x){
+        if(x.s!==200) return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err');
+        kgMsg(a==='vweb'?'🌐 Saytda ovoz berish ochildi: '+location.origin+'/#/ovoz':'Saytdan ovoz berish yopildi','ok'); kgPollLoad(); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
+      return;
+    }
     if(a==='vdel'&&!confirm('Saylov va barcha ovozlar o‘chiriladi. Davom etasizmi?')) return;
     if(a==='vsend'||a==='vresend'){ if(!confirm('Bulletenlar o‘quvchilarning Telegramiga hozir yuboriladi. Davom etasizmi?')) return; }
     var body={act:a==='vsend'||a==='vresend'?'kg_poll_send':a==='vdel'?'kg_poll_delete':'kg_poll_close',id:id};
@@ -4394,7 +4401,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       else if(a==='pub') kgPublish(false); else if(a==='unpub') kgPublish(true); else if(a==='certs') kgCerts();
       else if(a==='vnew') kgVoteNew();
       else if(a==='vfill'){ $('#kvCands').value=kgCandText(+$('#kvDir').value); }
-      else if(/^v(send|resend|close|open|win|del)$/.test(a)) kgVoteAct(a,b.getAttribute('data-kgp'));
+      else if(/^v(send|resend|close|open|win|del|web|webx)$/.test(a)) kgVoteAct(a,b.getAttribute('data-kgp'));
       else if(a==='exp') $('#kgBk').value=JSON.stringify(S);
       else if(a==='imp'){ try{ var o=kgNorm(JSON.parse($('#kgBk').value)); if(o){ KG.S=o; KG.S.cur=0; kgSave(); KG.tab='t'; kgRender(); kgMsg('Tiklandi','ok'); } else $('#kgBk').value='Noto‘g‘ri zaxira'; }catch(x){ $('#kgBk').value='Noto‘g‘ri zaxira matni'; } }
       else if(a==='savef') attDl('kengash_zaxira_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S),'application/json');
