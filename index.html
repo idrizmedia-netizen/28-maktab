@@ -591,7 +591,7 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     if(!it.length) return pageWrap(T,'',empty('Ma’lumot tez orada qo‘shiladi','Saylangan o‘quvchilar hozircha e’lon qilinmagan.'));
     var sub=esc(o.school||'28-maktab')+(o.year?' · '+esc(o.year)+' o‘quv yili':'')+'. Maktab o‘quvchilari saylagan, jamoamiz yuzi bo‘lgan faol o‘quvchilar.';
     return pageWrap(T,sub,'<div class="tm-grid">'+it.map(function(x){ var im=okImg(x.ph);
-      return '<div class="tm-card kg-card"><div class="tm-ph">'+(im?'<img src="'+im+'" alt="'+esc(x.n)+'" loading="lazy">':esc(String(x.n).trim().charAt(0).toUpperCase()))+'</div><b>'+esc(x.n)+'</b><span>'+(x.c?esc(x.c)+(/sinf/i.test(x.c)?'':'-sinf'):'')+'</span><i class="kg-dir">'+esc((x.ic||'')+' '+(x.dir||''))+'</i></div>'; }).join('')+'</div>');
+      return '<div class="tm-card kg-card"><div class="tm-ph">'+(im?'<img src="'+im+'" alt="'+esc(x.n)+'" loading="lazy">':'<img src="logo-28.svg" alt="28-maktab" style="width:62%;height:62%;object-fit:contain">')+'</div><b>'+esc(x.n)+'</b><span>'+(x.c?esc(x.c)+(/sinf/i.test(x.c)?'':'-sinf'):'')+'</span><i class="kg-dir">'+esc((x.ic||'')+' '+(x.dir||''))+'</i></div>'; }).join('')+'</div>');
   }
   /* ====== Hujjat haqiqiyligini tekshirish: sertifikat/yorliqdagi QR -> #/tekshirish/<belgi> ====== */
   var VF={t:'',st:'',doc:null};
