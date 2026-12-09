@@ -4335,7 +4335,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       .then(function(){ kgMsg('✅ Sertifikatlar tayyor','ok'); }).catch(function(e){ kgMsg('Tayyorlab bo‘lmadi: '+(e&&e.message||'xato')+(!curUser?'':' (QR belgisini studiyada o‘chirib ko‘ring)'),'err'); })
       .then(function(){ EG.m=m0; });
   }
-  var KGV={polls:null,busy:false};
+  var KGV={polls:null,busy:false,rep:{}};
   function kgApi(body){ return curUser.getIdToken().then(function(tok){ return fetch('/api/seen',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(body)}); })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {s:r.status,j:j}; }); }); }
   function kgPollLoad(){
@@ -4350,13 +4350,29 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       '<div class=\"kg-bar\"><button type=\"button\" class=\"btn sm\" data-kga=\"vnew\">＋ Saylovni yaratish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vfill\">Nomzodlarni jadvaldan olish</button></div><div class=\"hint\">Sinflar: «9» — butun 9-parallel (9-A, 9-B…), «9-A» — faqat shu sinf.</div></div><div id=\"kgPolls\">'+kgPollsHTML()+'</div>';
   }
   function kgCandText(di){ var s=kgSc(); return kgFilled(s,di).map(function(f){ return f[1].name.trim()+', '+f[0]; }).join('\n'); }
+  /* Vaqt Toshkent bo'yicha (UTC+5) kiritiladi va ko'rsatiladi, brauzer vaqt mintaqasidan qat'i nazar */
+  function kgFmtT(ms){ var d=new Date(ms+5*3600e3), z=function(n){ return (n<10?'0':'')+n; }; return z(d.getUTCDate())+'.'+z(d.getUTCMonth()+1)+' '+z(d.getUTCHours())+':'+z(d.getUTCMinutes()); }
+  function kgToInp(ms){ return ms?new Date(ms+5*3600e3).toISOString().slice(0,16):''; }
+  function kgFromInp(v){ var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v||''); return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])-5*3600e3:0; }
+  function kgCfgHTML(p){ var id=esc(p.id), ck=function(k){ return p[k]?' checked':''; };
+    return '<div class=\"hint\" style=\"margin-top:10px\"><b>⏱ Muddat va avtomatik amallar</b> (Toshkent vaqti)<div class=\"kg-form\" style=\"margin-top:6px\"><div><label class=\"fl\" for=\"kvo_'+id+'\">Boshlanish</label><input class=\"inp\" type=\"datetime-local\" id=\"kvo_'+id+'\" value=\"'+kgToInp(p.openAt)+'\"></div><div><label class=\"fl\" for=\"kvc_'+id+'\">Tugash</label><input class=\"inp\" type=\"datetime-local\" id=\"kvc_'+id+'\" value=\"'+kgToInp(p.closeAt)+'\"></div></div>'+
+      '<label style=\"display:block;margin:6px 0\"><input type=\"checkbox\" id=\"kvs_'+id+'\"'+ck('sendOnOpen')+'> Boshlanganda bulletenlarni botga avtomatik yuborish</label>'+
+      '<label style=\"display:block;margin:6px 0\"><input type=\"checkbox\" id=\"kvr_'+id+'\"'+ck('remind')+'> Ovoz bermaganlarga bir marta avtomatik eslatish (oxirgi kuni)</label>'+
+      '<label style=\"display:block;margin:6px 0\"><input type=\"checkbox\" id=\"kvp_'+id+'\"'+ck('autoPub')+'> Yopilganda g‘olibni saytdagi kengash sahifasiga va Telegram kanalga avtomatik e‘lon qilish</label>'+
+      '<div class=\"kg-bar\" style=\"margin:6px 0 0\"><button type=\"button\" class=\"btn sm\" data-kga=\"vcfg\" data-kgp=\"'+id+'\">💾 Saqlash</button></div>'+
+      '<div class=\"mut\" style=\"margin-top:6px\">Ovoz berish tugash vaqtida aniq to‘xtaydi. Yopish, natijani e‘lon qilish, avto yuborish va eslatish kunlik tekshiruvda (Toshkent 10:00) bajariladi. Teng ovozda yoki ovoz bo‘lmasa avtomatik e‘lon qilinmaydi.</div></div>'; }
+  function kgRepHTML(id){ var r=KGV.rep[id]; if(!r) return ''; if(r==='load') return '<p class=\"hint\">Hisobot yuklanmoqda…</p>';
+    var rows=r.classes.map(function(c){ return '<tr><td>'+esc(c.cls)+'</td><td>'+c.total+'</td><td>'+c.sent+'</td><td>'+c.voted+'</td><td><b>'+c.pct+'%</b></td></tr>'; }).join('');
+    return '<div class=\"hint\" style=\"margin-top:10px\"><b>📊 Ishtirok: '+r.totals.voted+' / '+r.totals.total+' ('+r.totals.pct+'%)</b>, botga ulangan va bulletin olgan: '+r.totals.sent+'<div style=\"overflow-x:auto;margin-top:6px\"><table style=\"width:100%;border-collapse:collapse;text-align:left\"><thead><tr><th>Sinf</th><th>Jami</th><th>Bulletin oldi</th><th>Ovoz berdi</th><th>Foiz</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class=\"kg-bar\" style=\"margin:8px 0 0\"><button type=\"button\" class=\"btn line sm\" data-kga=\"vcsv\" data-kgp=\"'+esc(id)+'\">⬇️ Ovoz bermaganlar ro‘yxati (CSV, sinf rahbarlari uchun)</button></div><div class=\"mut\" style=\"margin-top:6px\">Kim kimga ovoz bergani ko‘rsatilmaydi, faqat ovoz berganmi yoki yo‘qmi.</div></div>'; }
   function kgPollsHTML(){
     var P=KGV.polls; if(P===false) return '<p class=\"hint\">Saylovlarni faqat to‘liq admin boshqaradi.</p>'; if(!P) return '<p class=\"hint\">Yuklanmoqda…</p>'; if(!P.length) return '<p class=\"hint\">Hali saylov yaratilmagan.</p>';
     return P.map(function(p){ var mx=Math.max.apply(null,p.cands.map(function(c){ return c.votes; }).concat([1])), top=Math.max.apply(null,p.cands.map(function(c){ return c.votes; }).concat([0]));
-      return '<div class=\"kg-card\"><div class=\"kg-bar\" style=\"margin:0\"><b>'+esc(p.title)+'</b><span class=\"chip\">'+(p.status==='open'?'ochiq':'yopilgan')+'</span>'+(p.web&&p.status==='open'?'<span class=\"chip\">🌐 saytda ochiq</span>':'')+'<span class=\"chip\">ovoz berdi: '+p.voted+' / '+p.sent+' (botga yuborilgan)</span></div>'+
+      return '<div class=\"kg-card\"><div class=\"kg-bar\" style=\"margin:0\"><b>'+esc(p.title)+'</b><span class=\"chip\">'+(p.status==='open'?'ochiq':'yopilgan')+'</span>'+(p.web&&p.status==='open'?'<span class=\"chip\">🌐 saytda ochiq</span>':'')+(p.status==='open'&&p.openAt&&Date.now()<p.openAt?'<span class=\"chip\">⏳ '+kgFmtT(p.openAt)+' da boshlanadi</span>':'')+(p.status==='open'&&p.closeAt?'<span class=\"chip\">'+(Date.now()>=p.closeAt?'⌛ muddat tugagan (yopilishi kutilmoqda)':'⏱ '+kgFmtT(p.closeAt)+' gacha')+'</span>':'')+(p.published?'<span class=\"chip\">📢 e‘lon qilingan</span>':'')+(p.result&&p.result.tie?'<span class=\"chip\">⚖️ ovozlar teng</span>':'')+'<span class=\"chip\">ovoz berdi: '+p.voted+' / '+p.sent+' (botga yuborilgan)</span></div>'+
         p.cands.map(function(c){ return '<div style=\"margin:6px 0\"><div style=\"display:flex;justify-content:space-between;gap:8px\"><span>'+(c.votes&&c.votes===top?'🏆 ':'')+esc(c.n)+(c.c?' <span class=\"mut\">'+esc(c.c)+'</span>':'')+'</span><b>'+c.votes+'</b></div><div style=\"height:8px;background:var(--brand-soft);border-radius:6px\"><i style=\"display:block;height:8px;border-radius:6px;background:var(--brand);width:'+Math.round(100*c.votes/mx)+'%\"></i></div></div>'; }).join('')+
+        (p.status==='open'?kgCfgHTML(p):'')+(KGV.rep[p.id]?kgRepHTML(p.id):'')+
         '<div class=\"kg-bar\">'+(p.status==='open'?(p.web?'<button type=\"button\" class=\"btn sm\" data-kga=\"vwebx\" data-kgp=\"'+esc(p.id)+'\">⛔ Saytdan ovoz berishni yopish</button>':'<button type=\"button\" class=\"btn sm\" data-kga=\"vweb\" data-kgp=\"'+esc(p.id)+'\">🌐 Saytda ovoz berishni ochish</button>')+'<button type=\"button\" class=\"btn line sm\" data-kga=\"vsend\" data-kgp=\"'+esc(p.id)+'\">📨 Botga yuborish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vresend\" data-kgp=\"'+esc(p.id)+'\">🔁 Ovoz bermaganlarga qayta</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vclose\" data-kgp=\"'+esc(p.id)+'\">✅ Yopish</button>':'<button type=\"button\" class=\"btn line sm\" data-kga=\"vopen\" data-kgp=\"'+esc(p.id)+'\">Qayta ochish</button>')+
-        '<button type=\"button\" class=\"btn line sm\" data-kga=\"vwin\" data-kgp=\"'+esc(p.id)+'\">🏆 G‘olibni «Saylanganlar»ga qo‘yish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vdel\" data-kgp=\"'+esc(p.id)+'\">🗑</button></div></div>'; }).join('');
+        '<button type=\"button\" class=\"btn line sm\" data-kga=\"vrep\" data-kgp=\"'+esc(p.id)+'\">📊 Ishtirok hisoboti</button>'+(p.status==='open'?'<button type=\"button\" class=\"btn line sm\" data-kga=\"vremind\" data-kgp=\"'+esc(p.id)+'\">🔔 Ovoz bermaganlarga eslatish</button>':'')+'<button type=\"button\" class=\"btn line sm\" data-kga=\"vwin\" data-kgp=\"'+esc(p.id)+'\">🏆 G‘olibni «Saylanganlar»ga qo‘yish</button><button type=\"button\" class=\"btn line sm\" data-kga=\"vdel\" data-kgp=\"'+esc(p.id)+'\">🗑</button></div></div>'; }).join('');
   }
   function kgVoteAct(a,id){
     var p=(KGV.polls||[]).filter(function(x){ return x.id===id; })[0];
@@ -4364,6 +4380,28 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       if(top[1]&&top[1].votes===w.votes) return kgMsg('Birinchi o‘rinda ovozlar teng: g‘olibni qo‘lda kiriting','err');
       var di=-1; KG.S.dirs.forEach(function(d,i){ if(d[1]===p.dir) di=i; }); if(di<0) return kgMsg('Yo‘nalish topilmadi','err');
       var s=kgSc(); if(!s.e) s.e={}; var old=s.e[di]||{}; s.e[di]={name:w.n,cls:w.c,votes:String(w.votes),ph:(old.name===w.n&&old.ph?old.ph:''),lg:(old.name===w.n?!!old.lg:false)}; kgSave(); return kgMsg('✅ '+w.n+' «'+p.dir+'» yo‘nalishida saylangan deb belgilandi','ok'); }
+    if(a==='vcfg'){
+      var o=kgFromInp(($('#kvo_'+id)||{}).value), c=kgFromInp(($('#kvc_'+id)||{}).value), sn=!!($('#kvs_'+id)||{}).checked, rm=!!($('#kvr_'+id)||{}).checked, ap=!!($('#kvp_'+id)||{}).checked;
+      if(ap&&!(p&&p.autoPub)&&!confirm('Saylov yopilganda g‘olibning ismi, sinfi va ovozi saytda hamma uchun ochiq e‘lon qilinadi va Telegram kanalga yuboriladi. Nomzodlardan bunga rozilik olinganmi? Davom etasizmi?')) return;
+      kgMsg('Saqlanmoqda…'); kgApi({act:'kg_poll_cfg',id:id,openAt:o,closeAt:c,sendOnOpen:sn,remind:rm,autoPub:ap}).then(function(x){
+        if(x.s!==200) return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err'); kgMsg('✅ Muddat va avtomatik amallar saqlandi','ok'); kgPollLoad(); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
+      return;
+    }
+    if(a==='vrep'||a==='vcsv'){
+      var loadRep=function(done){ KGV.rep[id]='load'; var b0=$('#kgPolls'); if(b0&&KG.tab==='v') b0.innerHTML=kgPollsHTML();
+        kgApi({act:'kg_poll_report',id:id}).then(function(x){ if(x.s!==200){ delete KGV.rep[id]; kgPollLoad(); return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err'); } KGV.rep[id]=x.j; done(x.j); }).catch(function(){ delete KGV.rep[id]; kgMsg('Server bilan aloqa yo‘q','err'); }); };
+      var csv=function(r){ var rows=[['Sinf','O‘quvchi','Botga ulangan']]; r.classes.forEach(function(c){ c.missing.forEach(function(m){ rows.push([c.cls,m.n,m.sent?'ha':'yo‘q']); }); });
+        attDl('ovoz_bermaganlar_'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+rows.map(function(r2){ return r2.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(';'); }).join('\r\n'),'text/csv;charset=utf-8'); };
+      var cur=KGV.rep[id]; if(a==='vcsv'&&cur&&cur!=='load') return csv(cur);
+      return loadRep(function(r){ if(a==='vcsv') csv(r); var b1=$('#kgPolls'); if(b1&&KG.tab==='v') b1.innerHTML=kgPollsHTML(); });
+    }
+    if(a==='vremind'){
+      if(!confirm('Ovoz bermaganlarga eslatma va bulletin qayta yuboriladi (6 soatda bir martadan ko‘p emas). Davom etasizmi?')) return;
+      kgMsg('Yuborilmoqda…'); kgApi({act:'kg_poll_remind',id:id}).then(function(x){
+        if(x.s!==200) return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err'); kgMsg('🔔 Eslatma yuborildi: '+x.j.sent+' ta'+(x.j.skipped?', yaqinda eslatilgan: '+x.j.skipped:'')+(x.j.failed?', yuborilmadi: '+x.j.failed:'')+'.','ok'); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
+      return;
+    }
+    if(a==='vclose'&&p&&p.autoPub&&!confirm('Saylov yopiladi va g‘olib (ovoz teng bo‘lmasa) saytdagi kengash sahifasiga hamda Telegram kanalga avtomatik e‘lon qilinadi. Davom etasizmi?')) return;
     if(a==='vweb'||a==='vwebx'){
       if(a==='vweb'&&!confirm('Saytdagi «Ovoz berish» tugmasi yoqiladi: botga ulangan va bazada raqami bor har bir kishi o‘z o‘quvchisi nomidan ovoz bera oladi. Davom etasizmi?')) return;
       kgMsg('Bajarilmoqda…'); kgApi({act:'kg_poll_web',id:id,on:a==='vweb'}).then(function(x){
@@ -4377,7 +4415,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
     if(a==='vresend') body.only='all'; if(a==='vopen') body.open=true;
     kgMsg('Bajarilmoqda…'); kgApi(body).then(function(x){
       if(x.s!==200) return kgMsg((x.j&&x.j.error)||('Xato '+x.s),'err');
-      kgMsg(body.act==='kg_poll_send'?'📨 Yuborildi: '+x.j.sent+' ta. Botga ulanmagan: '+x.j.nolink+', raqami yo‘q: '+x.j.nophone+', allaqachon yuborilgan/ovoz bergan: '+x.j.skipped+'.':'Bajarildi','ok'); kgPollLoad(); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
+      kgMsg(body.act==='kg_poll_send'?'📨 Yuborildi: '+x.j.sent+' ta. Botga ulanmagan: '+x.j.nolink+', raqami yo‘q: '+x.j.nophone+', allaqachon yuborilgan/ovoz bergan: '+x.j.skipped+'.':(body.act==='kg_poll_close'&&!body.open&&x.j.result?(x.j.result.winner?'✅ Yopildi. G‘olib: '+x.j.result.winner.n+(x.j.published&&x.j.published.site?'. Saytda e‘lon qilindi':'')+(x.j.published&&x.j.published.channel?', kanalga yuborildi':'')+'.':(x.j.result.tie?'Yopildi. Birinchi o‘rinda ovozlar teng: g‘olibni qo‘lda belgilang.':'Yopildi. Ovoz berilmagan.')):'Bajarildi'),'ok'); kgPollLoad(); }).catch(function(){ kgMsg('Server bilan aloqa yo‘q','err'); });
   }
   function kgVoteNew(){
     var di=+$('#kvDir').value, d=KG.S.dirs[di], cands=$('#kvCands').value.split('\n').map(function(l){ var p=l.split(/[,;\t]/); return {n:(p[0]||'').trim(),c:(p[1]||'').trim()}; }).filter(function(x){ return x.n; });
@@ -4401,7 +4439,7 @@ table.les-t .inp.cf{border-color:var(--danger);background:#fff1f1}
       else if(a==='pub') kgPublish(false); else if(a==='unpub') kgPublish(true); else if(a==='certs') kgCerts();
       else if(a==='vnew') kgVoteNew();
       else if(a==='vfill'){ $('#kvCands').value=kgCandText(+$('#kvDir').value); }
-      else if(/^v(send|resend|close|open|win|del|web|webx)$/.test(a)) kgVoteAct(a,b.getAttribute('data-kgp'));
+      else if(/^v(send|resend|close|open|win|del|web|webx|cfg|rep|remind|csv)$/.test(a)) kgVoteAct(a,b.getAttribute('data-kgp'));
       else if(a==='exp') $('#kgBk').value=JSON.stringify(S);
       else if(a==='imp'){ try{ var o=kgNorm(JSON.parse($('#kgBk').value)); if(o){ KG.S=o; KG.S.cur=0; kgSave(); KG.tab='t'; kgRender(); kgMsg('Tiklandi','ok'); } else $('#kgBk').value='Noto‘g‘ri zaxira'; }catch(x){ $('#kgBk').value='Noto‘g‘ri zaxira matni'; } }
       else if(a==='savef') attDl('kengash_zaxira_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S),'application/json');
