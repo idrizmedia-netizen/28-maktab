@@ -48,6 +48,11 @@
       "permanent": false
     },
     {
+      "source": "/davomat.html",
+      "destination": "/platforma",
+      "permanent": false
+    },
+    {
       "source": "/maktab",
       "destination": "/",
       "permanent": false
