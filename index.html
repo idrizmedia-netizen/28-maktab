@@ -310,7 +310,18 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
   nav.m a{padding:9px 10px;font-size:14px}
   .hd{align-items:flex-start;flex-direction:column}
 }
-@media (max-width:1200px){nav.m{order:3;width:100%;overflow-x:auto;margin:0 0 6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.m::-webkit-scrollbar{display:none}}
+@media (max-width:1200px){nav.m{order:3;width:100%;overflow-x:auto;margin:0 0 6px;padding-bottom:2px;padding-right:34px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}nav.m::-webkit-scrollbar{display:none}}
+/* Telefon: bosh sahifa birinchi ekranda sarlavha va tugmalar ko'rinsin; suzuvchi tugmalar kontentni kam to'ssin */
+@media (max-width:560px){
+  .hero .wrap{padding:22px 18px 34px;gap:18px}
+  .hero .emb-box{width:118px;box-shadow:0 0 0 5px var(--gold),0 14px 34px rgba(0,0,0,.35)}
+  .hero h1{margin:8px 0 10px}
+  .hero p{font-size:15.5px;line-height:1.5;margin:0 0 18px}
+  a.staff-fab{left:10px;padding:8px 13px;font-size:13px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #thWrap{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #thBtn{width:40px;height:40px;font-size:18px}
+  #app{padding-bottom:56px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 
@@ -533,7 +544,7 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
   }
   function home(){
     var pin=news&&news.filter(function(n){return n.pinned})[0], rest=news?news.slice(0,3):[];
-    return '<section class="hero"><div class="wrap"><div><div class="eyebrow">TARBIYA · BILIM · KELAJAK</div><h1>28-maktabga<br>xush kelibsiz</h1><p>'+esc(SCHOOL.intro)+'</p><div class="btns"><a class="btn gold" href="#/yangiliklar">Yangiliklar</a><a class="btn line" href="#/aloqa">Aloqa</a><a class="btn kb" href="#/kabinet">👨‍👩‍👧 Ota-onalar kabineti</a><button type="button" class="btn line" data-install hidden data-install-btn>📲 Ilovani o\'rnatish</button></div></div><div class="emb-box"><svg viewBox="0 0 240 240" role="img" aria-label="28-maktab emblemasi"><use href="#emb"/></svg></div></div></section>'+homeIntro()+ovBanner()+todayBlock()+
+    return '<section class="hero"><div class="wrap"><div><div class="eyebrow">TARBIYA · BILIM · KELAJAK</div><h1>28-maktabga<br>xush kelibsiz</h1><p>'+esc(SCHOOL.intro)+'</p><div class="btns"><a class="btn gold" href="#/yangiliklar">Yangiliklar</a><a class="btn line" href="#/aloqa">Aloqa</a><a class="btn kb" href="#/kabinet">👨‍👩‍👧 Ota-onalar kabineti</a><button type="button" class="btn line" data-install hidden data-install-btn>📲 Ilovani o\'rnatish</button></div></div><div class="emb-box"><svg viewBox="0 0 240 240" role="img" aria-label="28-maktab emblemasi"><use href="#emb"/></svg></div></div></section>'+ovBanner()+homeIntro()+todayBlock()+
       '<div class="wrap">'+(pin?'<a class="alert" href="/yangilik/'+esc(pin.id)+'"><div><span>Muhim e\'lon</span><br><b>'+esc(pin.title)+'</b></div></a>':'')+
       '<section class="blk"><div class="hd"><h2>So\'nggi yangiliklar</h2><a href="#/yangiliklar">Hammasi →</a></div>'+
       (news===null?SK:err?errBox():rest.length?'<div class="grid">'+rest.map(card).join('')+'</div>':empty("Hozircha yangilik yo'q","Tez orada maktab yangiliklari shu yerda paydo bo'ladi."))+'</section></div>';
@@ -608,7 +619,7 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
   }
   function ovLink(p){ return 'https://t.me/'+encodeURIComponent(OV.bot)+'?start=ov_'+encodeURIComponent(p.id); }
   function ovOpen(){ return OV.st==='ok'&&OV.bot&&OV.polls.length>0; }
-  function ovBanner(){ ovLoad(); return ovOpen()?'<div class="wrap"><a class="alert" href="#/ovoz"><div><span>Saylov</span><br><b>🗳 O‘quvchilar kengashi saylovi: ovoz berish ochiq</b></div></a></div>':''; }
+  function ovBanner(){ ovLoad(); return ovOpen()?'<div class="wrap"><a class="alert" href="#/ovoz" style="margin:14px 0 0"><div><span>Saylov</span><br><b>🗳 O‘quvchilar kengashi saylovi: ovoz berish ochiq</b></div></a></div>':''; }
   function ovBtn(){ return ovOpen()?'<p style="margin:0 0 16px"><a class="btn gold" href="#/ovoz">🗳 Ovoz berish</a></p>':''; }
   function ovozPage(){
     var T='Onlayn ovoz berish'; ovLoad();
@@ -1062,8 +1073,9 @@ table.gt td.brk-c b{font-size:16px}table.gt td.brk-c small{color:#8a6a1f;font-si
     if(r==='yangilik'&&p[1]){ location.replace('/yangilik/'+encodeURIComponent(decodeURIComponent(p[1]))); return }
     document.title='28-maktab · Tarbiya, bilim, kelajak';
     if(r!=='kabinet'&&KB.step!=='phone') kbReset(false);
-    var key={yangiliklar:'news',tadbirlar:'news',yutuqlar:'news',jamoa:'about',kengash:'about',ovoz:'about',maktab:'about',direktor:'about',qadriyatlar:'about',vakansiya:'about',qabul:'adm',talim:'edu',jadval:'schedule',galereya:'gallery',aloqa:'contact'}[r]||(r==='xodim'?'':'home');
+    var key={yangiliklar:'news',tadbirlar:'news',yutuqlar:'news',jamoa:'about',kengash:'about',ovoz:'home',maktab:'about',direktor:'about',qadriyatlar:'about',vakansiya:'about',qabul:'adm',talim:'edu',jadval:'schedule',galereya:'gallery',aloqa:'contact'}[r]||(r==='xodim'?'':'home');
     Array.prototype.forEach.call(document.querySelectorAll('nav.m a[data-r]'),function(a){ if(a.dataset.r===key) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
+    var cur=document.querySelector('nav.m a[aria-current=page]'); if(cur&&cur.parentNode&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth) cur.parentNode.scrollLeft=Math.max(0,cur.offsetLeft-(cur.parentNode.clientWidth-cur.offsetWidth)/2);
     var SD={kengash:['kengash'],jamoa:['team'],maktab:['pages'],direktor:['pages','team'],qadriyatlar:['pages'],vakansiya:['pages'],qabul:['pages'],talim:['pages'],yutuqlar:['achievements'],tadbirlar:['events'],jadval:['bellsets','lessons','bells','timetables','breaks','subs']};
     function draw(){
       var html= r==='kabinet'?kabinet(): r==='shartlar'?legal('Foydalanish shartlari',SCHOOL.terms||DEF_TERMS): r==='maxfiylik'?legal('Maxfiylik siyosati',SCHOOL.privacy||DEF_PRIV): r==='xodim'?staffPage(): r==='yangiliklar'?list(): r==='tadbirlar'?events(): r==='maktab'?infoPage('about'): r==='direktor'?infoPage('director'): r==='qadriyatlar'?infoPage('values'): r==='vakansiya'?infoPage('jobs'): r==='qabul'?infoPage('adm'): r==='talim'?infoPage('edu'): r==='jamoa'?team(): r==='kengash'?kengashPage(): r==='ovoz'?ovozPage(): r==='tekshirish'?verifyPage(p[1]): r==='yutuqlar'?achievements(): r==='jadval'?schedule(): r==='galereya'?gallery(): r==='aloqa'?contact(): home();
