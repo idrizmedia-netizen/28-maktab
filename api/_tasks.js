@@ -299,6 +299,16 @@ async function taskNews(ctx, opts) {
   return res;
 }
 
+/* ---------- 9) kengash saylovi: muddati tugaganini yopib natijani e'lon qilish, boshlanganda bulletin yuborish, oxirgi kunda eslatish ---------- */
+async function taskVotes(ctx, opts) {
+  opts = opts || {};
+  const VOTE = require('./_vote');
+  const roster = await readRoster(ctx);
+  const deps = { db: ctx.db(), tgApi: ctx.tgApi, t, normLang };
+  const r = await VOTE.cronPolls(deps, roster.students, ctx.now, !!opts.dry);
+  return Object.assign({ task: 'votes' }, r);
+}
+
 /* ---------- kunlik ishga tushirish ---------- */
 /* ---------- 8) chorak oxiri eslatmasi: «eng yaxshilarni e'lon qilish vaqti keldi» ---------- */
 /* Taxminiy sanalar (oy-kun, Toshkent): chorak tugashiga ~1 hafta qolganda. Maktab kalendariga qarab o'zgartiring. */
@@ -498,7 +508,7 @@ async function taskWeeklyTeachers(ctx, opts) {
 async function runDaily(ctx, opts) {
   opts = opts || {};
   const results = [];
-  const list = [['news', taskNews], ['absence', taskAbsence], ['reminders', taskReminders], ['invites', taskInvites], ['weeklyParents', taskWeeklyParents], ['weeklyTeachers', taskWeeklyTeachers], ['backup', taskBackup], ['quarter', taskQuarter]];
+  const list = [['news', taskNews], ['absence', taskAbsence], ['reminders', taskReminders], ['invites', taskInvites], ['weeklyParents', taskWeeklyParents], ['weeklyTeachers', taskWeeklyTeachers], ['backup', taskBackup], ['quarter', taskQuarter], ['votes', taskVotes]];
   for (const [name, fn] of list) {
     try { results.push(await fn(ctx, opts)); } catch (e) { console.error('vazifa xato (' + name + '):', e); results.push({ task: name, error: String((e && e.message) || e).slice(0, 200) }); }
   }
@@ -506,4 +516,4 @@ async function runDaily(ctx, opts) {
   return results;
 }
 
-module.exports = { loadSeenData, isSeen, loadBreaks, inBreak, isOffDay, makeCtx, runDaily, taskNews, taskAbsence, taskReminders, taskInvites, taskWeeklyParents, taskWeeklyTeachers, weekDays, weekAttendance, taskBackup, taskQuarter, tz, dmy, hash36, normClass, b64u, getSettings };
+module.exports = { loadSeenData, isSeen, loadBreaks, inBreak, isOffDay, makeCtx, runDaily, taskNews, taskAbsence, taskReminders, taskInvites, taskWeeklyParents, taskWeeklyTeachers, weekDays, weekAttendance, taskBackup, taskQuarter, taskVotes, tz, dmy, hash36, normClass, b64u, getSettings };

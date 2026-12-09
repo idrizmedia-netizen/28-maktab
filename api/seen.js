@@ -318,7 +318,28 @@ async function kgAdmin(req, res, b, act) {
     out(res, r.status, r.ok ? { ok: true } : { error: r.error });
     return;
   }
-  if (act === 'kg_poll_close') { const r = await VOTE.setStatus(d, id, b.open ? 'open' : 'closed'); out(res, r.status, r.ok ? { ok: true } : { error: r.error }); return; }
+  const studentsOf = async () => { const rs = await d.collection('adminonly').doc('roster').get(); return (rs.exists && rs.data() && rs.data().data && Array.isArray(rs.data().data.students)) ? rs.data().data.students : []; };
+  if (act === 'kg_poll_cfg') {
+    const cfg = {}; ['openAt', 'closeAt', 'sendOnOpen', 'remind', 'autoPub'].forEach((k) => { if (k in b) cfg[k] = b[k]; });
+    const r = await VOTE.setCfg(d, id, cfg);
+    if (r.ok) { try { await d.collection('audit_log').add({ action: 'kg_poll_cfg', details: { id, cfg }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ } }
+    out(res, r.status, r.ok ? { ok: true } : { error: r.error });
+    return;
+  }
+  if (act === 'kg_poll_report') { const r = await VOTE.report(d, await studentsOf(), id); out(res, r.status, r.ok ? r : { error: r.error }); return; }
+  if (act === 'kg_poll_remind') {
+    const r = await VOTE.remind({ db: d, tgApi, t: tr, normLang }, id, { force: true });
+    if (r.ok) { try { await d.collection('audit_log').add({ action: 'kg_poll_remind', details: { id, sent: r.sent }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ } }
+    out(res, r.status, r.ok ? r : { error: r.error });
+    return;
+  }
+  if (act === 'kg_poll_close') {
+    if (b.open) { const r = await VOTE.setStatus(d, id, 'open'); out(res, r.status, r.ok ? { ok: true } : { error: r.error }); return; }
+    const r = await VOTE.finalize({ db: d, tgApi, t: tr, normLang }, id);
+    if (r.ok) { try { await d.collection('audit_log').add({ action: 'kg_poll_closed', details: { id, winner: r.result.winner && r.result.winner.n, site: r.published.site, channel: r.published.channel }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ } }
+    out(res, r.status, r.ok ? { ok: true, result: r.result, published: r.published } : { error: r.error });
+    return;
+  }
   const r = await VOTE.removePoll(d, id);
   try { await d.collection('audit_log').add({ action: 'kg_poll_deleted', details: { id }, by: who.email, at: Date.now() }); } catch (e) { /* muhim emas */ }
   out(res, r.status, { ok: true });
@@ -365,7 +386,7 @@ module.exports = async (req, res) => {
     if (b.act === 'iv_check' || b.act === 'iv_ack' || b.act === 'iv_rsvp') { await ivPublic(req, res, b, b.act); return; }
     if (['cert_issue', 'cert_list', 'cert_revoke'].indexOf(b.act) >= 0) { await certAdmin(req, res, b, b.act); return; }
     if (b.act === 'cert_check') { await certPublic(req, res, b); return; }
-    if (['kg_poll_create', 'kg_poll_list', 'kg_poll_send', 'kg_poll_close', 'kg_poll_delete', 'kg_poll_web'].indexOf(b.act) >= 0) { await kgAdmin(req, res, b, b.act); return; }
+    if (['kg_poll_create', 'kg_poll_list', 'kg_poll_send', 'kg_poll_close', 'kg_poll_delete', 'kg_poll_web', 'kg_poll_cfg', 'kg_poll_report', 'kg_poll_remind'].indexOf(b.act) >= 0) { await kgAdmin(req, res, b, b.act); return; }
     const t = String(b.t || '').toLowerCase();
     const act = b.act === 'ack' ? 'ack' : (b.act === 'rsvp' ? 'rsvp' : 'check');
     const v = b.v === 'yes' ? 'yes' : (b.v === 'no' ? 'no' : '');
